@@ -1,0 +1,8 @@
+# Exceções do Trivy, cada uma limitada ao arquivo e com justificativa.
+misconfigurations:
+  - id: AVD-DS-0002
+    paths:
+      - "infra/postgres/Dockerfile"
+    statement: >-
+      A imagem oficial do postgres inicia como root só no entrypoint, que troca para o
+      usuário postgres antes de subir o servidor. Imagem usada apenas localmente e nos testes.
