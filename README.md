@@ -94,6 +94,10 @@ Rode na pasta raiz, com o `docker compose up` ligado e o `.env` copiado de `.env
 | `pnpm --filter @caninde/api db:deploy`   | Aplica as migrações pendentes (CI, staging e produção)                |
 | `pnpm --filter @caninde/api db:check`    | Falha se o `schema.prisma` mudou sem nova migração (roda no CI)       |
 | `pnpm --filter @caninde/api db:generate` | Gera o Prisma Client em `apps/api/src/generated/` (fora do git)       |
+| `pnpm --filter @caninde/api db:seed`     | Cria ou atualiza o município-piloto (São Cristóvão/SE), licenciado    |
+| `pnpm --filter @caninde/api db:erd`      | Regera o diagrama `docs/modelo-dados.md` a partir do `schema.prisma`  |
+
+Rode `db:erd` sempre que mudar o `schema.prisma` e versione o `docs/modelo-dados.md` junto.
 
 Nunca edite uma migração já aplicada: toda mudança vira uma nova migração. Se o seu volume do Postgres foi criado antes dos bancos `keycloak` e `caninde_shadow` existirem, recrie-o com `docker compose down -v`.
 
@@ -105,6 +109,22 @@ docker run --rm -v "$PWD/infra/opa:/policies:ro" --entrypoint /opa \
 ```
 
 Para parar o ambiente local: `docker compose down`. Use `docker compose down -v` para apagar também o banco.
+
+### Hidratação pelo cnpj.ws
+
+Carrega as empresas de um município licenciado pela API Comercial do cnpj.ws (plano Premium). Defina `CNPJWS_TOKEN` no `.env` (nunca versione o valor) e rode o `db:seed` antes.
+
+```bash
+pnpm --filter @caninde/api hidratar -- --municipio 2806701              # só lista e estima as consultas
+pnpm --filter @caninde/api hidratar -- --municipio 2806701 --confirmar  # consulta e grava as empresas
+```
+
+| Comando                                                     | O que faz                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm --filter @caninde/api hidratar -- --municipio <ibge>` | Lista os CNPJs do município e mostra a estimativa, sem gravar                   |
+| `... hidratar -- --municipio <ibge> --confirmar`            | Consulta cada CNPJ, grava as empresas e registra a execução em `sincronizacoes` |
+
+O relatório traz o total de CNPJs, os gravados, os erros e as empresas sem município cadastrado. Os CNPJs com erro vão para `apps/api/prisma/seed/erros.txt` (fora do git). A pausa entre chamadas é `HIDRATACAO_INTERVALO_MS` (150 ms por padrão); em `429`, o comando espera 60 s e tenta de novo, até 5 vezes; `401` e `403` abortam.
 
 ### Verificação de segurança
 

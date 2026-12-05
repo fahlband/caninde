@@ -12,7 +12,10 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
-    "db:check": "prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code"
+    "db:check": "prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --exit-code",
+    "db:seed": "prisma generate && tsx src/cli/seed.ts",
+    "db:erd": "tsx scripts/gerar-erd.ts",
+    "hidratar": "prisma generate && tsx src/cli/hidratar.ts"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.13",
@@ -21,6 +24,7 @@
     "@types/node": "^22.20.5",
     "prisma": "^7.10.1",
     "testcontainers": "^12.2.1",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
   },
