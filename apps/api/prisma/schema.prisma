@@ -66,9 +66,11 @@ model Company {
   createdAt               DateTime                               @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt               DateTime                               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  municipality Municipality? @relation(fields: [municipalityId], references: [id])
+  municipality Municipality?   @relation(fields: [municipalityId], references: [id])
   cnaes        CompanyCnae[]
   profiles     Profile[]
+  // Dados editados pela empresa: a importação (HU-05, HU-07) nunca grava aqui.
+  perfil       CompanyProfile?
 
   @@index([municipalityId])
   @@map("companies")
@@ -110,7 +112,8 @@ model User {
   email     String   @unique
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  profile Profile?
+  profile        Profile?
+  perfisEditados CompanyProfile[]
 
   @@map("users")
 }
@@ -127,4 +130,44 @@ model Profile {
   company      Company?      @relation(fields: [companyId], references: [id])
 
   @@map("profiles")
+}
+
+// Dados de referência global (sem municipality_id). Os segmentos do MVP entram por
+// migração, não pelo seed. A classificação (HU-06) lê `cnaes` daqui.
+model Segment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String   @unique
+  nome      String   @unique
+  // Array de códigos CNAE com 7 dígitos, sem pontuação (CHECK na migração).
+  cnaes     Json
+  ordem     Int      @db.SmallInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("segments")
+}
+
+// Perfil público da empresa (1:1), separado dos dados da Receita em companies.
+// Serviços, preços, fotos e campos por segmento entram na HU-11.
+model CompanyProfile {
+  companyId      String    @id @map("company_id") @db.Uuid
+  descricaoCurta String?   @map("descricao_curta") @db.VarChar(160)
+  descricao      String?
+  whatsapp       String?   @db.VarChar(20)
+  site           String?
+  instagram      String?
+  // Ex.: {"seg": ["08:00-18:00"]}
+  horarios       Json?
+  // Só empresa com opt-in aparece na busca (LGPD).
+  optInPublico   Boolean   @default(false) @map("opt_in_publico")
+  // Obrigatório quando opt_in_publico é true (CHECK na migração).
+  optInEm        DateTime? @map("opt_in_em") @db.Timestamptz(6)
+  atualizadoPor  String?   @map("atualizado_por") @db.Uuid
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  editor  User?   @relation(fields: [atualizadoPor], references: [id], onDelete: SetNull)
+
+  @@index([atualizadoPor])
+  @@map("company_profiles")
 }
