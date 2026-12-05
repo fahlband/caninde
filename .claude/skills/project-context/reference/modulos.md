@@ -23,7 +23,9 @@ Pendente: índices (HU-02.5).
 | `search`       | Vazio (HU-15, HU-17, HU-18)                                                                                                                                                                                                                                      |
 | `analytics`    | Vazio (HU-20, HU-24)                                                                                                                                                                                                                                             |
 
-`apps/api/src/common/` tem `prisma.*`, `errors/` (os erros de domínio de `.claude/rules/erros-e-logs.md`) e `config/load-root-env.ts`. O `ExceptionFilter` global que traduz erros de domínio para HTTP ainda não existe.
+`apps/api/src/common/` tem `prisma.*`, `errors/` (os erros de domínio de `.claude/rules/erros-e-logs.md`) e `config/load-root-env.ts`. O `ExceptionFilter` global que traduz erros de domínio para HTTP ainda não existe. Ao criá-lo, mantenha o `SentryGlobalFilter` registrado antes (HU-03).
+
+Observabilidade (HU-03): `common/logger/` (`createLogger`, pino em JSON com redact de PII e segredos, nestjs-pino na saída padrão; único logger do `main.ts` e do `hidratar`) e `common/observability/sentry.options.ts` (`buildSentryOptions(env)`, `beforeSend` limpa user, request e breadcrumbs). `src/instrument.ts` é o primeiro import do `main.ts`. O web tem Sentry via `instrumentation*.ts` e `withSentryConfig`.
 
 ## Para uma funcionalidade ficar ligada ao app
 
@@ -37,3 +39,5 @@ Uma história só está pronta quando a funcionalidade é alcançável:
 ## Infra
 
 O Docker Compose sobe postgres, keycloak, envoy, opa, mailpit e api. A API só é acessível pelo gateway (porta 8000).
+
+Staging (HU-03): banco e Auth no Supabase (São Paulo). API, Envoy e OPA rodam na máquina da pessoa com `docker-compose.staging.yml`, expostos por Cloudflare Tunnel. Deploy por `.github/workflows/deploy-staging.yml` num runner self-hosted (`[self-hosted, staging]`) depois do CI verde na main. Rollback em `docs/deploy-staging.md`. Pendente: o OPA lê papéis de `realm_access.roles` (Keycloak); com tokens do Supabase as rotas com papel não autorizam em staging.
