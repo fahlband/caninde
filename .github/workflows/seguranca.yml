@@ -1,0 +1,171 @@
+# Verificação de segurança e qualidade de código: segredos, SAST, dependências,
+# configuração de contêineres e análise do SonarQube. Tudo roda dentro do runner,
+# sem enviar o código a serviços externos.
+name: Segurança
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Semanal: novas CVEs aparecem mesmo sem mudança no código.
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.28.0
+  SEMGREP_IMAGE: semgrep/semgrep:1.140.0
+  TRIVY_IMAGE: aquasec/trivy:0.67.2
+  SONAR_SCANNER_IMAGE: sonarsource/sonar-scanner-cli:11.4
+
+jobs:
+  segredos:
+    name: Segredos no histórico (Gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Varre todo o histórico do git
+        run: docker run --rm -v "$PWD:/repo:ro" "$GITLEAKS_IMAGE" git /repo --redact --no-banner
+
+  sast:
+    name: Análise estática (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # --error: qualquer achado reprova o job. Arquivos gerados ficam de fora.
+      - name: Executa as regras de TypeScript, Node, Docker e GitHub Actions
+        run: >-
+          docker run --rm -v "$PWD:/src:ro" "$SEMGREP_IMAGE"
+          semgrep scan --metrics=off --error
+          --config p/typescript --config p/nodejs --config p/secrets
+          --config p/dockerfile --config p/docker-compose --config p/github-actions
+          --exclude node_modules --exclude apps/api/src/generated
+
+  dependencias:
+    name: Dependências vulneráveis (pnpm audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+
+      # Bloqueia: dependência de produção com vulnerabilidade alta ou crítica.
+      - name: Dependências de produção
+        run: pnpm audit --prod --audit-level high
+
+      # Só informa: ferramentas de desenvolvimento não vão para a imagem.
+      - name: Todas as dependências (informativo)
+        run: pnpm audit || echo "::warning::pnpm audit encontrou vulnerabilidades em dependências de desenvolvimento."
+
+  conteineres:
+    name: Dockerfiles e imagem da API (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Bloqueia: configuração insegura de severidade alta ou crítica.
+      - name: Configuração dos Dockerfiles e do Compose
+        run: >-
+          docker run --rm -v "$PWD:/repo:ro" "$TRIVY_IMAGE"
+          config --exit-code 1 --severity HIGH,CRITICAL --skip-dirs node_modules
+          --ignorefile /repo/.trivyignore.yaml /repo
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          load: true
+          push: false
+          tags: caninde-api:seguranca
+          cache-from: type=gha
+
+      # Informativo por enquanto: a imagem base Debian e o npm global da imagem Node têm
+      # CVEs conhecidas. Passa a bloquear quando a imagem da API for corrigida.
+      - name: Vulnerabilidades da imagem da API (informativo)
+        run: >-
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE"
+          image --exit-code 0 --scanners vuln --severity HIGH,CRITICAL caninde-api:seguranca
+
+  sonarqube:
+    name: Qualidade e segurança (SonarQube)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Servidor descartável: a análise vive só durante o job.
+      sonarqube:
+        image: sonarqube:25.11.0.114957-community
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+        ports:
+          - 9000:9000
+    env:
+      SONAR_URL: http://localhost:9000
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Senha e token valem só para este servidor descartável. Ficam num arquivo
+      # temporário e nunca são impressos no log nem exportados para o ambiente.
+      - name: Aguarda o SonarQube e gera um token de análise
+        run: |
+          for _ in $(seq 1 60); do
+            curl -fs "$SONAR_URL/api/system/status" | grep -q '"status":"UP"' && break
+            sleep 5
+          done
+          password="$(openssl rand -hex 24)Aa1!"
+          change_password="$SONAR_URL/api/users/change_password?login=admin&previousPassword=admin"
+          # admin:admin é a credencial padrão e pública da imagem; é trocada logo aqui.
+          curl -fs -u admin:admin -X POST "$change_password" --data-urlencode "password=$password" # gitleaks:allow
+          curl -fs -u "admin:$password" -X POST "$SONAR_URL/api/user_tokens/generate" \
+            -d name=ci -d type=USER_TOKEN | jq -r .token > "$RUNNER_TEMP/sonar-token"
+
+      # As configurações da análise ficam em sonar-project.properties.
+      - name: Executa a análise
+        run: >-
+          SONAR_TOKEN="$(cat "$RUNNER_TEMP/sonar-token")"
+          docker run --rm --network host -v "$PWD:/usr/src"
+          -e SONAR_HOST_URL="$SONAR_URL" -e SONAR_TOKEN
+          "$SONAR_SCANNER_IMAGE" -Dsonar.qualitygate.wait=true
+
+      # Bloqueia: bug ou vulnerabilidade aberta de severidade MAJOR para cima.
+      # Code smells e hotspots só aparecem no resumo do job.
+      - name: Resumo e critério de bloqueio
+        run: |
+          SONAR_TOKEN="$(cat "$RUNNER_TEMP/sonar-token")"
+          api() { curl -fs -H "Authorization: Bearer $SONAR_TOKEN" "$SONAR_URL/api/$1"; }
+          issues=$(api "issues/search?componentKeys=caninde&resolved=false&ps=500")
+          hotspots=$(api "hotspots/search?projectKey=caninde&ps=500")
+          {
+            echo "## SonarQube"
+            echo "| Severidade | Tipo | Arquivo | Regra | Mensagem |"
+            echo "|---|---|---|---|---|"
+            echo "$issues" | jq -r '.issues[] | "| \(.severity) | \(.type) | \(.component | sub("^caninde:"; "")):\(.line // "") | \(.rule) | \(.message) |"'
+            echo
+            echo "### Security hotspots (revisar)"
+            echo "$hotspots" | jq -r '.hotspots[] | "- \(.vulnerabilityProbability) \(.component | sub("^caninde:"; "")):\(.line // "") \(.ruleKey): \(.message)"'
+          } >> "$GITHUB_STEP_SUMMARY"
+          blocking=$(echo "$issues" | jq '[.issues[] | select((.type == "BUG" or .type == "VULNERABILITY") and (.severity == "BLOCKER" or .severity == "CRITICAL" or .severity == "MAJOR"))] | length')
+          if [ "$blocking" -gt 0 ]; then
+            echo "::error::SonarQube encontrou $blocking bug(s) ou vulnerabilidade(s) de severidade MAJOR ou maior. Veja o resumo do job."
+            exit 1
+          fi

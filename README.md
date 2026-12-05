@@ -106,6 +106,30 @@ docker run --rm -v "$PWD/infra/opa:/policies:ro" --entrypoint /opa \
 
 Para parar o ambiente local: `docker compose down`. Use `docker compose down -v` para apagar também o banco.
 
+### Verificação de segurança
+
+O workflow `Segurança` (`.github/workflows/seguranca.yml`) roda em todo PR, na `main` e toda segunda-feira. Tudo roda no runner, sem enviar o código a serviços externos.
+
+| Verificação                     | Ferramenta | Bloqueia o PR quando                                          |
+| ------------------------------- | ---------- | ------------------------------------------------------------- |
+| Segredos no histórico do git    | Gitleaks   | Encontra qualquer segredo                                     |
+| Análise estática                | Semgrep    | Encontra qualquer achado                                      |
+| Dependências de produção        | pnpm audit | Há vulnerabilidade alta ou crítica (dev só gera aviso)        |
+| Dockerfiles e Compose           | Trivy      | Há configuração insegura alta ou crítica                      |
+| Imagem da API                   | Trivy      | Por enquanto só informa                                       |
+| Bugs, vulnerabilidades e smells | SonarQube  | Há bug ou vulnerabilidade MAJOR ou acima (smells só informam) |
+
+O SonarQube do CI é descartável e vive só durante o job; o resultado fica no resumo do job. Para rodar localmente:
+
+```bash
+docker run -d --name caninde-sonarqube -p 127.0.0.1:9000:9000 sonarqube:25.11.0.114957-community
+# Depois de trocar a senha do admin em http://localhost:9000 e gerar um token:
+docker run --rm -v "$PWD:/usr/src" -e SONAR_HOST_URL=http://host.docker.internal:9000 \
+  -e SONAR_TOKEN=<token> sonarsource/sonar-scanner-cli:11.4
+```
+
+Exceções ficam documentadas e limitadas por arquivo, em `.trivyignore.yaml` e `sonar-project.properties`.
+
 ## Contribuindo
 
 - Escreva documentação e comentários em português do Brasil.
