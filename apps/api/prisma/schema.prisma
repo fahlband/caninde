@@ -28,6 +28,8 @@ model Municipality {
   companies      Company[]
   sincronizacoes Sincronizacao[]
   profiles       Profile[]
+  searches       Search[]
+  events         Event[]
 
   @@map("municipalities")
 }
@@ -71,6 +73,7 @@ model Company {
   profiles     Profile[]
   // Dados editados pela empresa: a importação (HU-05, HU-07) nunca grava aqui.
   perfil       CompanyProfile?
+  events       Event[]
 
   @@index([municipalityId])
   @@map("companies")
@@ -144,6 +147,8 @@ model Segment {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
+  searches Search[]
+
   @@map("segments")
 }
 
@@ -170,4 +175,47 @@ model CompanyProfile {
 
   @@index([atualizadoPor])
   @@map("company_profiles")
+}
+
+// Buscas e eventos anônimos para o painel (HU-20). Registros só de inserção, por isso
+// têm criado_em e não têm updated_at. Nenhuma coluna identifica o consumidor (usuário,
+// IP, CPF ou e-mail), nem quando ele está logado. Os CHECKs ficam na migração.
+model Search {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  municipalityId  String   @map("municipality_id") @db.Uuid
+  // Até 500 caracteres (CHECK na migração).
+  texto           String
+  // TEXTO ou VOZ (CHECK na migração).
+  origem          String   @db.VarChar(10)
+  // Preenchida pela IA na Sprint 3.
+  intencao        String?
+  segmentoId      String?  @map("segmento_id") @db.Uuid
+  filtros         Json     @default("{}")
+  resultadosTotal Int      @default(0) @map("resultados_total")
+  criadoEm        DateTime @default(now()) @map("criado_em") @db.Timestamptz(6)
+
+  municipality Municipality @relation(fields: [municipalityId], references: [id])
+  segmento     Segment?     @relation(fields: [segmentoId], references: [id], onDelete: SetNull)
+
+  @@index([municipalityId, criadoEm])
+  @@index([segmentoId])
+  @@map("searches")
+}
+
+model Event {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  municipalityId String   @map("municipality_id") @db.Uuid
+  // BUSCA, VISUALIZACAO_EMPRESA, CLIQUE_ROTA, CLIQUE_WHATSAPP ou CLIQUE_LIGAR (CHECK na migração).
+  tipo           String   @db.VarChar(30)
+  // Fica nulo quando a empresa é apagada, para preservar a métrica.
+  companyId      String?  @map("company_id") @db.Uuid
+  payload        Json     @default("{}")
+  criadoEm       DateTime @default(now()) @map("criado_em") @db.Timestamptz(6)
+
+  municipality Municipality @relation(fields: [municipalityId], references: [id])
+  company      Company?     @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([municipalityId, criadoEm])
+  @@index([companyId])
+  @@map("events")
 }
