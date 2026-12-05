@@ -1,0 +1,101 @@
+{
+  "cnpj_raiz": "60519978",
+  "razao_social": "60.519.978 FULANA DE TAL",
+  "capital_social": "100.00",
+  "responsavel_federativo": "",
+  "atualizado_em": "2026-11-14T03:00:00.000Z",
+  "porte": {
+    "id": "01",
+    "descricao": "Micro Empresa"
+  },
+  "natureza_juridica": {
+    "id": "2135",
+    "descricao": "Empresário (Individual)"
+  },
+  "qualificacao_do_responsavel": {
+    "id": 50,
+    "descricao": "Empresário "
+  },
+  "socios": [],
+  "simples": {
+    "mei": "Sim",
+    "simples": "Sim",
+    "data_opcao_mei": "2025-04-24",
+    "data_exclusao_mei": null,
+    "data_opcao_simples": "2025-04-24",
+    "data_exclusao_simples": null,
+    "atualizado_em": "2026-11-14T03:00:00.000Z"
+  },
+  "estabelecimento": {
+    "cnpj": "60519978000196",
+    "atividades_secundarias": [],
+    "cnpj_raiz": "60519978",
+    "cnpj_ordem": "0001",
+    "cnpj_digito_verificador": "96",
+    "tipo": "Matriz",
+    "nome_fantasia": null,
+    "situacao_cadastral": "Ativa",
+    "data_situacao_cadastral": "2025-04-24",
+    "data_inicio_atividade": "2025-04-24",
+    "nome_cidade_exterior": null,
+    "tipo_logradouro": "AVENIDA",
+    "logradouro": "RUA EXEMPLO",
+    "numero": "100",
+    "complemento": null,
+    "bairro": "FAROLANDIA",
+    "cep": "49032490",
+    "ddd1": "75",
+    "telefone1": "99990000",
+    "ddd2": null,
+    "telefone2": null,
+    "ddd_fax": null,
+    "fax": null,
+    "email": "contato@exemplo.com.br",
+    "situacao_especial": null,
+    "data_situacao_especial": null,
+    "atualizado_em": "2026-11-14T03:00:00.000Z",
+    "atividade_principal": {
+      "id": "4781400",
+      "secao": "G",
+      "divisao": "47",
+      "grupo": "47.8",
+      "classe": "47.81-4",
+      "subclasse": "4781-4/00",
+      "descricao": "Comércio varejista de artigos do vestuário e acessórios"
+    },
+    "pais": {
+      "id": "1058",
+      "iso2": "BR",
+      "iso3": "BRA",
+      "nome": "Brasil",
+      "comex_id": "105"
+    },
+    "estado": {
+      "id": 25,
+      "nome": "Sergipe",
+      "sigla": "SE",
+      "ibge_id": 28
+    },
+    "cidade": {
+      "id": 1755,
+      "nome": "Aracaju",
+      "ibge_id": 2800308,
+      "siafi_id": "3105"
+    },
+    "motivo_situacao_cadastral": null,
+    "inscricoes_estaduais": [
+      {
+        "inscricao_estadual": "272316903",
+        "ativo": true,
+        "atualizado_em": "2026-09-21T00:00:00.000Z",
+        "estado": {
+          "id": 25,
+          "nome": "Sergipe",
+          "sigla": "SE",
+          "ibge_id": 28
+        }
+      }
+    ]
+  },
+  "observacao": null
+}

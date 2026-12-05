@@ -11,3 +11,120 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// Constraints CHECK e a coluna geography não são expressas pelo Prisma: ficam na
+// migração em SQL. Os nomes das colunas seguem a API Comercial do cnpj.ws (HU-02.2).
+
+model Municipality {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codigoIbge String   @unique @map("codigo_ibge") @db.Char(7)
+  nome       String
+  uf         String   @db.Char(2)
+  // Só município licenciado é carregado na hidratação.
+  licenciado Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  companies      Company[]
+  sincronizacoes Sincronizacao[]
+  profiles       Profile[]
+
+  @@map("municipalities")
+}
+
+model Company {
+  id                      String                                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cnpj                    String                                 @unique @db.Char(14)
+  // Nulo quando o código IBGE da empresa não está cadastrado em municipalities.
+  municipalityId          String?                                @map("municipality_id") @db.Uuid
+  razaoSocial             String?                                @map("razao_social")
+  nomeFantasia            String?                                @map("nome_fantasia")
+  tipo                    String?                                @db.VarChar(10)
+  situacaoCadastral       String?                                @map("situacao_cadastral") @db.VarChar(20)
+  dataSituacaoCadastral   DateTime?                              @map("data_situacao_cadastral") @db.Date
+  ativa                   Boolean                                @default(false)
+  // A HU-12 usa para ocultar o endereço de MEI.
+  meiOptante              Boolean                                @default(false) @map("mei_optante")
+  tipoLogradouro          String?                                @map("tipo_logradouro")
+  logradouro              String?
+  numero                  String?
+  complemento             String?
+  bairro                  String?
+  cep                     String?                                @db.Char(8)
+  cidadeNome              String?                                @map("cidade_nome")
+  estadoSigla             String?                                @map("estado_sigla") @db.Char(2)
+  telefone1               String?                                @map("telefone_1") @db.VarChar(15)
+  telefone2               String?                                @map("telefone_2") @db.VarChar(15)
+  email                   String?
+  responsavelQualificacao String?                                @map("responsavel_qualificacao")
+  // Preenchida pela geocodificação (HU-14).
+  localizacao             Unsupported("geography(Point, 4326)")?
+  // Resposta completa da API, para reprocessar sem nova consulta.
+  dadosApi                Json                                   @map("dados_api")
+  atualizadoEmFonte       DateTime?                              @map("atualizado_em_fonte") @db.Timestamptz(6)
+  sincronizadoEm          DateTime?                              @map("sincronizado_em") @db.Timestamptz(6)
+  createdAt               DateTime                               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime                               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  municipality Municipality? @relation(fields: [municipalityId], references: [id])
+  cnaes        CompanyCnae[]
+  profiles     Profile[]
+
+  @@index([municipalityId])
+  @@map("companies")
+}
+
+model CompanyCnae {
+  companyId String  @map("company_id") @db.Uuid
+  codigo    String  @db.VarChar(7)
+  descricao String?
+  principal Boolean @default(false)
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, codigo])
+  @@index([codigo])
+  @@map("company_cnaes")
+}
+
+model Sincronizacao {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  municipalityId String    @map("municipality_id") @db.Uuid
+  tipo           String    @db.VarChar(20)
+  status         String    @default("EM_ANDAMENTO") @db.VarChar(20)
+  totalCnpjs     Int       @default(0) @map("total_cnpjs")
+  gravados       Int       @default(0)
+  erros          Int       @default(0)
+  iniciadoEm     DateTime  @default(now()) @map("iniciado_em") @db.Timestamptz(6)
+  concluidoEm    DateTime? @map("concluido_em") @db.Timestamptz(6)
+
+  municipality Municipality @relation(fields: [municipalityId], references: [id])
+
+  @@index([municipalityId])
+  @@map("sincronizacoes")
+}
+
+model User {
+  // Igual ao `sub` do token do provedor de identidade (ADR-0002).
+  id        String   @id @db.Uuid
+  email     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  profile Profile?
+
+  @@map("users")
+}
+
+model Profile {
+  userId         String  @id @map("user_id") @db.Uuid
+  papel          String  @db.VarChar(20)
+  // Obrigatório para GESTOR_PREFEITURA (CHECK na migração).
+  municipalityId String? @map("municipality_id") @db.Uuid
+  companyId      String? @map("company_id") @db.Uuid
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  municipality Municipality? @relation(fields: [municipalityId], references: [id])
+  company      Company?      @relation(fields: [companyId], references: [id])
+
+  @@map("profiles")
+}
