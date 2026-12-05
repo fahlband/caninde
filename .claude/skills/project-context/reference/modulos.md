@@ -6,22 +6,24 @@ Estado em 2026-12-05. Atualize ao concluir cada história.
 
 Modelos existentes: `Municipality`, `Company`, `CompanyCnae`, `Sincronizacao`, `User`, `Profile`, `Segment`, `CompanyProfile`, `Search`, `Event`. Testes de integração em `apps/api/test/prisma/*.int-spec.ts`.
 
-Pendente: índices (HU-02.5), ERD e seed do município-piloto (HU-02.6).
+ERD em `docs/modelo-dados.md`, gerado por `pnpm --filter @caninde/api db:erd` (`apps/api/scripts/gerar-erd.ts`). Não edite à mão: um check falha se ele divergir do schema. Seed do município-piloto: `db:seed` (`prisma/seed/municipio-piloto.json`, São Cristóvão/SE, IBGE 2806701).
+
+Pendente: índices (HU-02.5).
 
 ## API (`apps/api/src/modules/`)
 
-| Módulo         | Estado                                                                                                          |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| `import`       | Pasta `cnpjws/` com o mapper. Teste em `test/import/cnpjws-mapper.spec.ts`, fixtures em `test/fixtures/cnpjws/` |
-| `auth`         | Vazio (HU-08.2)                                                                                                 |
-| `profiles`     | Vazio (HU-08.1)                                                                                                 |
-| `municipality` | Vazio                                                                                                           |
-| `companies`    | Vazio (HU-10, HU-11)                                                                                            |
-| `segments`     | Vazio (HU-06)                                                                                                   |
-| `search`       | Vazio (HU-15, HU-17, HU-18)                                                                                     |
-| `analytics`    | Vazio (HU-20, HU-24)                                                                                            |
+| Módulo         | Estado                                                                                                                                                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `import`       | `ImportModule` ligado. `cnpjws/` tem o mapper e o `CnpjWsClient` (cursor, 429, 401/403). `HidratacaoService` e `HidratacaoRepository` gravam empresas e `sincronizacoes` (reuse na HU-07). Comando `hidratar` em `src/cli/`. Fixtures em `test/fixtures/cnpjws/` |
+| `auth`         | Vazio (HU-08.2)                                                                                                                                                                                                                                                  |
+| `profiles`     | Vazio (HU-08.1)                                                                                                                                                                                                                                                  |
+| `municipality` | `MunicipalityModule` ligado, com repository e `seedMunicipioPiloto`. Sem rotas                                                                                                                                                                                   |
+| `companies`    | Vazio (HU-10, HU-11)                                                                                                                                                                                                                                             |
+| `segments`     | Vazio (HU-06)                                                                                                                                                                                                                                                    |
+| `search`       | Vazio (HU-15, HU-17, HU-18)                                                                                                                                                                                                                                      |
+| `analytics`    | Vazio (HU-20, HU-24)                                                                                                                                                                                                                                             |
 
-`apps/api/src/common/` tem só `prisma.module.ts` e `prisma.service.ts`. Os erros de domínio citados em `.claude/rules/erros-e-logs.md` ainda não existem: crie-os na primeira história que precisar deles.
+`apps/api/src/common/` tem `prisma.*`, `errors/` (os erros de domínio de `.claude/rules/erros-e-logs.md`) e `config/load-root-env.ts`. O `ExceptionFilter` global que traduz erros de domínio para HTTP ainda não existe.
 
 ## Para uma funcionalidade ficar ligada ao app
 
