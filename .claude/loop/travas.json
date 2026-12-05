@@ -18,5 +18,16 @@
       "apps/api/test/aceite/hu-03/logs.spec.ts": "46db578b996fac583781bab8a23c2c7d7cd12459745b8e15e49be322cd6971c4",
       "apps/api/test/aceite/hu-03/sentry.spec.ts": "6626573f45512770c21e15188e9aeb92df084d9da28200c23be70e42b3dc876c"
     }
+  },
+  "hu-08-2": {
+    "hu": "HU-08.2",
+    "aprovadoEm": "2026-12-05T21:49:42.141Z",
+    "total": 32,
+    "arquivos": {
+      "apps/api/test/aceite/hu-08-2/jwks-fake.ts": "4720dbe2639765d40761d3779e0d8a1cbff3d513761ec544c2ed3ecd77ece1bb",
+      "apps/api/test/aceite/hu-08-2/modulo-unico.spec.ts": "342b0f307dfc28895f4f5bfb4812ea1685d04d5260f28a421e017570b11b94e7",
+      "apps/api/test/aceite/hu-08-2/rota-autenticada.spec.ts": "defa54037921575d8312f6d8c7426b6d92b34cf01b94e3d0dbafaade075a65cf",
+      "apps/api/test/aceite/hu-08-2/validacao-token.spec.ts": "b0e2f6c451a6207a2ed346acdeff118a4d24d20fb360468794e727656457e742"
+    }
   }
 }
