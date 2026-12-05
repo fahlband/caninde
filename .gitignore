@@ -13,3 +13,6 @@ apps/api/src/generated/
 
 # Rascunhos de checks do loop (aprovados vão para test/aceite/)
 apps/api/test/rascunho/
+
+# CNPJs com erro da hidratação (pnpm --filter @caninde/api hidratar)
+apps/api/prisma/seed/erros.txt

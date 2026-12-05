@@ -1,1 +1,12 @@
-{}
+{
+  "hu-02-6": {
+    "hu": "HU-02.6",
+    "aprovadoEm": "2026-12-05T21:26:43.198Z",
+    "total": 46,
+    "arquivos": {
+      "apps/api/test/aceite/hu-02-6/artefatos.spec.ts": "b58b802ea0f815ffe195fe15fce690eaddce97583da74991a11cfb8812804ace",
+      "apps/api/test/aceite/hu-02-6/cnpjws-client.spec.ts": "094c5e49eb20e0f6b41436a39138479c3c906b4090cabf1dd4366e649c986382",
+      "apps/api/test/aceite/hu-02-6/hidratacao.int-spec.ts": "20f8e2bb8b12124e75d5b33530d359f6bd59a7451e83e18696f97a4ae284ffa4"
+    }
+  }
+}

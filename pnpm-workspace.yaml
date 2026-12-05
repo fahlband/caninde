@@ -3,9 +3,11 @@ packages:
   - "packages/*"
 
 # Scripts de instalação de dependências. Só @prisma/engines precisa rodar (baixa o
-# schema engine usado pelo Prisma Migrate). Os demais vêm do Testcontainers e funcionam sem build nativo.
+# schema engine usado pelo Prisma Migrate). Os demais vêm do Testcontainers e do tsx
+# (esbuild, que traz o binário nativo como dependência opcional) e funcionam sem build.
 allowBuilds:
   "@prisma/engines": true
+  esbuild: false
   prisma: false
   cpu-features: false
   protobufjs: false

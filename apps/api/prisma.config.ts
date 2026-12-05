@@ -15,6 +15,8 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
+    // `prisma db seed`: o mesmo seed de `pnpm --filter @caninde/api db:seed`.
+    seed: "tsx src/cli/seed.ts",
   },
   datasource: {
     // Leitura sem env() de prisma/config, que lança erro quando a variável falta:
