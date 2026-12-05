@@ -5,6 +5,8 @@ generator client {
   provider            = "prisma-client"
   output              = "../src/generated/prisma"
   moduleFormat        = "cjs"
+  // Índice parcial em companies (HU-02.5). Sem ele no schema, o db:check acusaria drift.
+  previewFeatures     = ["partialIndexes"]
   importFileExtension = "js"
 }
 
@@ -75,7 +77,13 @@ model Company {
   perfil       CompanyProfile?
   events       Event[]
 
-  @@index([municipalityId])
+  // HU-02.5. O índice por (municipality_id, bairro) também atende consultas só por
+  // municipality_id, por isso não há índice simples nessa coluna.
+  @@index([municipalityId, bairro])
+  // Listagem só de empresas ativas.
+  @@index([municipalityId], map: "companies_municipality_id_ativa_idx", where: raw("ativa"))
+  // Distância com ST_DWithin (HU-14).
+  @@index([localizacao], type: Gist)
   @@map("companies")
 }
 
@@ -132,6 +140,7 @@ model Profile {
   municipality Municipality? @relation(fields: [municipalityId], references: [id])
   company      Company?      @relation(fields: [companyId], references: [id])
 
+  @@index([municipalityId])
   @@map("profiles")
 }
 
@@ -216,6 +225,8 @@ model Event {
   company      Company?     @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
   @@index([municipalityId, criadoEm])
+  // Painel por tipo e período (HU-20).
+  @@index([municipalityId, tipo, criadoEm])
   @@index([companyId])
   @@map("events")
 }
