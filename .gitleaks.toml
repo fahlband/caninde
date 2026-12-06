@@ -1,0 +1,7 @@
+# Configuração do Gitleaks: regras padrão, mais exceções para falsos positivos conhecidos.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Hashes SHA-256 dos checks travados, indexados por nomes de arquivo com 'sentry' e 'token'"
+paths = ['''^\.claude/loop/travas\.json$''']

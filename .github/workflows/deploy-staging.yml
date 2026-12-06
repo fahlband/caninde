@@ -34,6 +34,9 @@ jobs:
     env:
       SENTRY_RELEASE: ${{ github.event.workflow_run.head_sha }}
     steps:
+      # O head_sha é sempre um push na main deste repositório (veja o "if" do job), nunca
+      # código de PR de fork, então o checkout não executa código não revisado com secrets.
+      # nosemgrep: yaml.github-actions.security.workflow-run-target-code-checkout.workflow-run-target-code-checkout
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
