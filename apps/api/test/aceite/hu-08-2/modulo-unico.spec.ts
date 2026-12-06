@@ -46,7 +46,9 @@ describe("Login e cadastro são do provedor de identidade", () => {
 
     expect(codigoAuth.length).toBeGreaterThan(0);
     for (const codigo of codigoAuth) {
-      expect(codigo).not.toMatch(/@(Post|Put|Patch)\(\s*["'][^"']*(login|signup|sign-up|register|password|senha)/i);
+      expect(codigo).not.toMatch(
+        /@(Post|Put|Patch)\(\s*["'][^"']*(login|signup|sign-up|register|password|senha)/i,
+      );
       expect(codigo).not.toMatch(/bcrypt|argon2|passwordHash|password_hash/i);
     }
   });

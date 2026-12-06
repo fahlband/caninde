@@ -21,12 +21,12 @@
   },
   "hu-08-2": {
     "hu": "HU-08.2",
-    "aprovadoEm": "2026-12-05T21:49:42.141Z",
-    "total": 32,
+    "aprovadoEm": "2026-12-06T20:54:26.357Z",
+    "total": 28,
     "arquivos": {
-      "apps/api/test/aceite/hu-08-2/jwks-fake.ts": "4720dbe2639765d40761d3779e0d8a1cbff3d513761ec544c2ed3ecd77ece1bb",
-      "apps/api/test/aceite/hu-08-2/modulo-unico.spec.ts": "342b0f307dfc28895f4f5bfb4812ea1685d04d5260f28a421e017570b11b94e7",
-      "apps/api/test/aceite/hu-08-2/rota-autenticada.spec.ts": "defa54037921575d8312f6d8c7426b6d92b34cf01b94e3d0dbafaade075a65cf",
+      "apps/api/test/aceite/hu-08-2/jwks-fake.ts": "d0e3e2bc18c146a891cbb773a9aae790919978ac9993b93b8b2ce3415dd13318",
+      "apps/api/test/aceite/hu-08-2/modulo-unico.spec.ts": "fde80736306e041f4803164cd6dd82f64c5a8d5af78565b87362f6d4b53c921b",
+      "apps/api/test/aceite/hu-08-2/rota-autenticada.spec.ts": "e89a9ee39268ca1bf8e5e31ec8b87cc005181749e0367752ac1917be7a0a7336",
       "apps/api/test/aceite/hu-08-2/validacao-token.spec.ts": "b0e2f6c451a6207a2ed346acdeff118a4d24d20fb360468794e727656457e742"
     }
   }

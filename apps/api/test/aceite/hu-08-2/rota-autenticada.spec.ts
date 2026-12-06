@@ -29,7 +29,7 @@ beforeAll(async () => {
   process.env.DATABASE_URL ??= "postgresql://ninguem:nada@127.0.0.1:1/inexistente";
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PrismaService)
-    .useValue({ onModuleInit: async () => undefined, onModuleDestroy: async () => undefined })
+    .useValue({ onModuleInit: () => Promise.resolve(), onModuleDestroy: () => Promise.resolve() })
     .compile();
   app = moduleRef.createNestApplication({ logger: false });
   app.setGlobalPrefix("api/v1");
@@ -50,11 +50,10 @@ const bearer = (token: string): Record<string, string> => ({ authorization: `Bea
 async function esperar401(res: Response): Promise<void> {
   expect(res.status).toBe(401);
   const body = (await res.json()) as Record<string, unknown>;
-  expect(body).toEqual({
-    code: expect.any(String),
-    message: expect.any(String),
-    requestId: expect.any(String),
-  });
+  expect(Object.keys(body).sort()).toEqual(["code", "message", "requestId"]);
+  expect(typeof body.code).toBe("string");
+  expect(typeof body.message).toBe("string");
+  expect(typeof body.requestId).toBe("string");
   expect(String(body.requestId).length).toBeGreaterThan(0);
 }
 
@@ -89,7 +88,9 @@ describe("Token inválido resulta em 401", () => {
     const texto = await res.text();
 
     expect(res.status).toBe(401);
-    expect(texto).not.toMatch(/stack|at .+\.(js|ts):\d+|jose|jsonwebtoken|JWTExpired|JWSSignature/i);
+    expect(texto).not.toMatch(
+      /stack|at .+\.(js|ts):\d+|jose|jsonwebtoken|JWTExpired|JWSSignature/i,
+    );
   });
 });
 

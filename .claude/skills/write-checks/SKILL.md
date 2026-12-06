@@ -28,7 +28,8 @@ O identificador da história, por exemplo `HU-15.2`. O slug é `hu-15-2`.
    - Os imports relativos partem de `test/rascunho/<slug>/`, que tem a mesma profundidade da pasta final `test/aceite/<slug>/`.
    - Um `describe` por critério, com nome em pt-BR. O nome do `it` diz o comportamento esperado.
 4. Rode `pnpm --filter @caninde/api exec vitest run test/rascunho/<slug>`. Todos os checks devem **falhar pelo motivo certo** (funcionalidade ausente), e nunca por erro de sintaxe ou de setup. Se algum já passar, ele não mede nada: reescreva-o ou remova-o.
-5. Devolva a lista dos checks **em palavras simples**, uma linha cada, agrupada por critério, por exemplo: "Busca por 'eletricista' em São Cristóvão não traz empresa de Aracaju."
+5. Rode `pnpm exec prettier --write` e `pnpm exec eslint --max-warnings=0` no rascunho, a partir de `apps/api`. Só podem sobrar erros de tipo não resolvido, vindos de módulos que ainda não existem. Um erro de lint no próprio check reprova toda rodada, porque a nota exige lint verde. Cuidado com `async` sem `await` em mocks e `expect.any()` dentro de `toEqual`. _(HU-08.2)_
+6. Devolva a lista dos checks **em palavras simples**, uma linha cada, agrupada por critério, por exemplo: "Busca por 'eletricista' em São Cristóvão não traz empresa de Aracaju."
 
 Não aprove nem mova os checks. Isso é da skill `build`, depois do aceite humano.
 

@@ -71,7 +71,11 @@ export function assinarRs256(chave: ChaveDeTeste, claims: Record<string, unknown
 }
 
 // Ataque de confusão de algoritmo: HS256 assinado com um segredo qualquer.
-export function assinarHs256(segredo: string, kid: string, claims: Record<string, unknown>): string {
+export function assinarHs256(
+  segredo: string,
+  kid: string,
+  claims: Record<string, unknown>,
+): string {
   const corpo = `${b64url({ alg: "HS256", typ: "JWT", kid })}.${b64url(claims)}`;
   const assinatura = createHmac("sha256", segredo).update(corpo).digest("base64url");
   return `${corpo}.${assinatura}`;
