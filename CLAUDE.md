@@ -4,7 +4,7 @@ Orientações para o Claude Code neste repositório. Para instalação e comando
 
 ## Projeto
 
-Plataforma de busca que conecta consumidores a empresas de serviços locais de um município (piloto: São Cristóvão/SE). Os dados vêm da base aberta de CNPJ da Receita Federal, filtrada por município. Empresas só aparecem na busca após confirmarem o perfil (opt-in, LGPD).
+Plataforma de busca que conecta consumidores a empresas de serviços locais de um município (piloto: São Cristóvão/SE). Os dados de empresas vêm de uma fonte por município (adaptador atrás da porta `FonteEmpresas`, ADR-0005). Em desenvolvimento e testes, a fonte é o seed fictício; o cnpj.ws é um dos adaptadores. Empresas só aparecem na busca após confirmarem o perfil (opt-in, LGPD).
 
 Os ADRs em `docs/adr/` são aceitos e são a fonte de verdade para stack, autenticação, ambiente local e gateway. Leia-os antes de mudar essas áreas.
 
@@ -39,7 +39,7 @@ caninde/
 │   │   │       ├── companies/    # dados do CNPJ, reivindicação e perfil
 │   │   │       ├── segments/     # mapeamento CNAE → segmento
 │   │   │       ├── search/       # busca textual, em linguagem natural e por voz
-│   │   │       ├── import/       # importação mensal em streaming da Receita
+│   │   │       ├── import/       # porta FonteEmpresas, adaptadores (seed, cnpj.ws) e carga
 │   │   │       └── analytics/    # eventos anônimos de busca para o painel
 │   │   └── test/             # testes de integração e e2e
 │   └── web/                  # frontend em Next.js
@@ -70,7 +70,9 @@ Cada módulo em `apps/api/src/modules/<nome>/` contém `*.controller.ts`, `*.ser
 - Toda consulta sobre dados de município filtra por `municipality_id`. As verificações de propriedade e de município acontecem no service.
 - Os papéis por rota são aplicados pelo Envoy e pelo OPA. A API ainda verifica o JWT.
 - Consultas PostGIS ficam apenas em arquivos de repository, como SQL puro.
-- A importação do CNPJ usa streaming. Nunca carregue um arquivo de origem inteiro na memória.
+- A carga de empresas depende só da porta `FonteEmpresas` (ADR-0005). Nenhum service fora do adaptador conhece o formato de uma fonte.
+- A importação usa streaming. Nunca carregue um arquivo de origem inteiro na memória.
+- Desenvolva e teste com o seed fictício (`db:seed`), nunca com dados reais de empresas.
 - Mantenha segredos fora do repositório. Use `.env.example` para os nomes das variáveis.
 
 ## ADRs

@@ -17,14 +17,12 @@ As sub-tarefas (HU-xx.y) costumam vir sem corpo. Nesse caso, os critérios de ac
 
 ## Ordem sugerida (dependências)
 
-1. HU-02.x: modelo de dados (base de tudo)
-2. HU-08.x: autenticação e papéis. As rotas protegidas dependem disso.
-3. HU-05.x e HU-06: carga do cnpj.ws e segmentos
-4. HU-10, HU-11 e HU-12: reivindicação, perfil e opt-in
-5. HU-14 e HU-15: localização e busca textual
-6. HU-17, HU-18 e HU-19: IA, voz e ranking
-7. HU-20, HU-24 e HU-25: analytics, painel e custo da IA
-8. HU-30 e HU-31: telas
+A experiência do consumidor vem antes da fonte real de dados (ADR-0005). Até a HU-05, tudo roda sobre o seed fictício (`db:seed`).
+
+1. Sprint 1. HU-02.x: modelo de dados. HU-02.7: porta `FonteEmpresas` e seed fictício. HU-06: segmentos.
+2. Sprint 2: fatia vertical do consumidor. HU-08.x (autenticação), HU-15 (busca textual), HU-30 (tela de busca), HU-22 e HU-31 (lista, mapa e ficha).
+3. Sprint 3: lado da empresa e IA. HU-09 a HU-13 (reivindicação, perfil, opt-in e gestão), HU-17, HU-18, HU-19 e HU-21.
+4. Sprint 4: fonte real e operação. HU-05 (adaptador da fonte escolhida com a prefeitura), HU-07 (cron), HU-14 (geocodificação), HU-20 e HU-24 (analytics e painel), HU-25 a HU-29.
 
 ## Itens que não servem para o loop
 
