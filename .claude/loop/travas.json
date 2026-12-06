@@ -21,13 +21,13 @@
   },
   "hu-08-2": {
     "hu": "HU-08.2",
-    "aprovadoEm": "2026-12-06T20:54:26.357Z",
-    "total": 28,
+    "aprovadoEm": "2026-12-06T21:43:21.206Z",
+    "total": 29,
     "arquivos": {
-      "apps/api/test/aceite/hu-08-2/jwks-fake.ts": "d0e3e2bc18c146a891cbb773a9aae790919978ac9993b93b8b2ce3415dd13318",
+      "apps/api/test/aceite/hu-08-2/jwks-fake.ts": "65fd2fd3f419b5ac0a885e4b001f1c046be276b237d4d1d62030b966d996a1c8",
       "apps/api/test/aceite/hu-08-2/modulo-unico.spec.ts": "fde80736306e041f4803164cd6dd82f64c5a8d5af78565b87362f6d4b53c921b",
       "apps/api/test/aceite/hu-08-2/rota-autenticada.spec.ts": "e89a9ee39268ca1bf8e5e31ec8b87cc005181749e0367752ac1917be7a0a7336",
-      "apps/api/test/aceite/hu-08-2/validacao-token.spec.ts": "b0e2f6c451a6207a2ed346acdeff118a4d24d20fb360468794e727656457e742"
+      "apps/api/test/aceite/hu-08-2/validacao-token.spec.ts": "0d4a154dc1754ce138633d67f73618fae07dd3160c5dfc5be255d6cfc240602e"
     }
   }
 }

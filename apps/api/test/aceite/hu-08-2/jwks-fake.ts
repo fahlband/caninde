@@ -22,13 +22,17 @@ export function criarChave(kid: string): ChaveDeTeste {
 export interface JwksFake {
   url: string;
   publicar(chaves: ChaveDeTeste[]): void;
+  // Quantas vezes o JWKS foi buscado desde o início.
+  buscas(): number;
   fechar(): Promise<void>;
 }
 
 // Servidor JWKS cujo conjunto de chaves pode mudar durante o teste (rotação).
 export async function iniciarJwks(chaves: ChaveDeTeste[]): Promise<JwksFake> {
   let publicadas = chaves;
+  let buscas = 0;
   const server: Server = createServer((_req, res) => {
+    buscas++;
     res.writeHead(200, { "content-type": "application/json" });
     res.end(JSON.stringify({ keys: publicadas.map((c) => c.publicJwk) }));
   });
@@ -36,6 +40,7 @@ export async function iniciarJwks(chaves: ChaveDeTeste[]): Promise<JwksFake> {
   const { port } = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${port}/certs`,
+    buscas: () => buscas,
     publicar: (novas) => {
       publicadas = novas;
     },
