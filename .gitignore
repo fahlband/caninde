@@ -6,6 +6,8 @@ coverage/
 *.log
 .env
 .env.local
+.env.staging
+.env.production
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
@@ -16,3 +18,6 @@ apps/api/test/rascunho/
 
 # CNPJs com erro da hidratação (pnpm --filter @caninde/api hidratar)
 apps/api/prisma/seed/erros.txt
+
+# Configuração do Envoy de staging, gerada no deploy a partir do modelo .tmpl
+infra/envoy/envoy.staging.yaml

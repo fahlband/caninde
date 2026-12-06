@@ -12,3 +12,9 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+
+# Correções de segurança em dependências transitivas. Remova quando o pacote de origem
+# já trouxer uma versão corrigida.
+overrides:
+  # GHSA-cf2h-pxjq-68xw (alta), via @sentry/bundler-plugins > glob.
+  "minimatch@>=11.0.0 <11.0.7": "^11.0.7"

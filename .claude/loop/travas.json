@@ -8,5 +8,15 @@
       "apps/api/test/aceite/hu-02-6/cnpjws-client.spec.ts": "094c5e49eb20e0f6b41436a39138479c3c906b4090cabf1dd4366e649c986382",
       "apps/api/test/aceite/hu-02-6/hidratacao.int-spec.ts": "20f8e2bb8b12124e75d5b33530d359f6bd59a7451e83e18696f97a4ae284ffa4"
     }
+  },
+  "hu-03": {
+    "hu": "HU-03",
+    "aprovadoEm": "2026-12-06T01:22:59.973Z",
+    "total": 21,
+    "arquivos": {
+      "apps/api/test/aceite/hu-03/deploy.spec.ts": "4a48f152c31eb989b668cd7eb740ece9d219ecc5662fa494b7ca6ab76742f2fc",
+      "apps/api/test/aceite/hu-03/logs.spec.ts": "46db578b996fac583781bab8a23c2c7d7cd12459745b8e15e49be322cd6971c4",
+      "apps/api/test/aceite/hu-03/sentry.spec.ts": "6626573f45512770c21e15188e9aeb92df084d9da28200c23be70e42b3dc876c"
+    }
   }
 }

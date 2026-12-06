@@ -4,6 +4,7 @@
 import "reflect-metadata";
 import { resolve } from "node:path";
 import { NestFactory } from "@nestjs/core";
+import { Logger } from "nestjs-pino";
 import { AppModule } from "../app.module.js";
 import { loadRootEnv } from "../common/config/load-root-env.js";
 import { CnpjWsConfigError } from "../modules/import/cnpjws/cnpjws.client.js";
@@ -24,9 +25,9 @@ async function main(): Promise<void> {
     throw new CnpjWsConfigError();
   }
 
-  const app = await NestFactory.createApplicationContext(AppModule, {
-    logger: ["log", "warn", "error"],
-  });
+  // Os logs saem pelo mesmo logger pino da API, em JSON.
+  const app = await NestFactory.createApplicationContext(AppModule, { bufferLogs: true });
+  app.useLogger(app.get(Logger));
   try {
     const relatorio = await app
       .get(HidratacaoService)

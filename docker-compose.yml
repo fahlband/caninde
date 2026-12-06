@@ -30,6 +30,9 @@ services:
       AUTH_ISSUER_URL: http://localhost:8080/realms/caninde
       AUTH_JWKS_URL: http://keycloak:8080/realms/caninde/protocol/openid-connect/certs
       AUTH_AUDIENCE: caninde-api
+      # Lido do .env da raiz; vazio deixa o Sentry desligado.
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: development
     # Sem "ports": a API não é publicada, todas as chamadas passam pelo Envoy (ADR-0003).
     expose:
       - "3001"

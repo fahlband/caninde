@@ -1,0 +1,66 @@
+# Stack de staging (HU-03): API, Envoy e OPA locais contra o Supabase (ADR-0002), por isso não
+# há postgres, keycloak nem mailpit. Serve para conferir banco, authn e authz com o Supabase.
+# Uso manual (veja docs/deploy-staging.md):
+#   docker compose -f docker-compose.staging.yml up -d --build --remove-orphans
+# O túnel é opcional (profile "tunnel"); o workflow deploy-staging.yml o liga.
+name: caninde-staging
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      API_PORT: 3001
+      DATABASE_URL: ${DATABASE_URL:?defina DATABASE_URL}
+      AUTH_ISSUER_URL: ${SUPABASE_URL:?defina SUPABASE_URL}/auth/v1
+      AUTH_JWKS_URL: ${SUPABASE_URL}/auth/v1/.well-known/jwks.json
+      AUTH_AUDIENCE: authenticated
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: staging
+      # O sha do commit em deploy liga cada erro ao deploy que o causou.
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    expose:
+      - "3001"
+
+  opa:
+    image: openpolicyagent/opa:1.22.3-envoy-static
+    restart: unless-stopped
+    command:
+      - run
+      - --server
+      - --addr=:8181
+      - --set=plugins.envoy_ext_authz_grpc.addr=:9191
+      - --set=decision_logs.console=true
+      - /policies
+    volumes:
+      - ./infra/opa:/policies:ro
+
+  envoy:
+    image: envoyproxy/envoy:v1.39.6
+    restart: unless-stopped
+    command: ["-c", "/etc/envoy/envoy.yaml"]
+    # Só a interface local: o acesso externo passa pelo túnel.
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Gerado pelo workflow a partir de infra/envoy/envoy.staging.yaml.tmpl.
+      - ./infra/envoy/envoy.staging.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      - api
+      - opa
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    # Só sobe com --profile tunnel.
+    profiles: [tunnel]
+    restart: unless-stopped
+    # O hostname público e o destino (http://envoy:8000) ficam configurados no túnel.
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      - envoy

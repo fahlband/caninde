@@ -14,3 +14,6 @@ Use uma linha por armadilha: o sintoma, depois a correção. Adicione sempre que
 - `pnpm add tsx` falha pelo build script do esbuild. Liste `esbuild: false` em `allowBuilds` do `pnpm-workspace.yaml`.
 - Os fake timers do Vitest só trocam o `setTimeout` global. Para pausas testáveis, não use `node:timers/promises`.
 - Para Nest DI com Vitest (esbuild sem `emitDecoratorMetadata`), use `@Inject(...)` explícito nos construtores.
+- Rascunhos em `test/rascunho/` sempre reprovam typecheck e lint (importam módulos que não existem). O `score.mjs` os move para `node_modules/.cache/rascunho-score` durante essas etapas; se o score for interrompido à força, devolva-os de lá. _(HU-03)_
+- `@sentry/nestjs` 11 não tem `sendDefaultPii`; use `dataCollection` e um `beforeSend`. O vazamento de PII vem de `sdkProcessingMetadata.normalizedRequest` e do breadcrumb `url.query`. A integração `Dedupe` descarta o segundo erro idêntico seguido, o que quebra testes que provocam o mesmo erro duas vezes. _(HU-03)_
+- `SentryGlobalFilter` registrado com `useFactory` + `HttpAdapterHost` quebra no `@nestjs/testing` (o adaptador ainda não existe). Use `useClass`; o aviso de metadata é benigno. _(HU-03)_

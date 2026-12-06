@@ -4,9 +4,9 @@
 //
 // Uso: node scripts/loop/score.mjs HU-15.2 [--sem-lint]
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import {
   API_DIR,
   ROOT,
@@ -80,11 +80,38 @@ for (const arquivo of relatorio.testResults ?? []) {
 }
 const total = Math.max(trava.total, aceite.passando + aceite.falhando.length);
 
-// 3. Typecheck e lint de todo o monorepo.
-const typecheck = run("pnpm", ["-r", "typecheck"]);
-const lint = flags.includes("--sem-lint")
-  ? { ok: true, saida: "pulado" }
-  : run("pnpm", ["-r", "lint"]);
+// 3. Typecheck e lint de todo o monorepo. Os rascunhos de checks (fora do Git) importam
+// módulos que ainda não existem e sempre reprovariam; ficam de lado durante as duas etapas.
+// O destino fica em node_modules, que o tsc e o ESLint ignoram, no mesmo disco (rename atômico).
+const RASCUNHO = join(API_DIR, "test/rascunho");
+const RASCUNHO_GUARDADO = join(API_DIR, "node_modules/.cache/rascunho-score");
+const guardarRascunhos = () => {
+  if (!existsSync(RASCUNHO)) return false;
+  if (existsSync(RASCUNHO_GUARDADO))
+    fail(`${relative(ROOT, RASCUNHO_GUARDADO)} já existe; devolva-o a test/rascunho antes.`);
+  mkdirSync(dirname(RASCUNHO_GUARDADO), { recursive: true });
+  renameSync(RASCUNHO, RASCUNHO_GUARDADO);
+  return true;
+};
+const devolverRascunhos = () => {
+  if (existsSync(RASCUNHO_GUARDADO) && !existsSync(RASCUNHO))
+    renameSync(RASCUNHO_GUARDADO, RASCUNHO);
+};
+const guardou = guardarRascunhos();
+const devolverAoInterromper = () => {
+  devolverRascunhos();
+  process.exit(130);
+};
+process.once("SIGINT", devolverAoInterromper);
+process.once("SIGTERM", devolverAoInterromper);
+let typecheck;
+let lint;
+try {
+  typecheck = run("pnpm", ["-r", "typecheck"]);
+  lint = flags.includes("--sem-lint") ? { ok: true, saida: "pulado" } : run("pnpm", ["-r", "lint"]);
+} finally {
+  if (guardou) devolverRascunhos();
+}
 
 // 4. Sugestão conforme a regra 3 do program.md.
 const melhorAnterior = Math.max(

@@ -39,10 +39,13 @@ export const sha256 = (path) =>
     .update(readFileSync(join(ROOT, path)))
     .digest("hex");
 
-/** Conta chamadas it(...)/test(...) de forma estática: a suíte pode nem compilar antes da implementação. */
+/**
+ * Conta chamadas it(...)/test(...) de forma estática: a suíte pode nem compilar antes da
+ * implementação. O lookbehind ignora métodos como `regex.test(...)`, que não são checks.
+ */
 export function countChecks(path) {
   const src = readFileSync(join(ROOT, path), "utf8");
-  return (src.match(/\b(it|test)(\.each\([^)]*\))?\s*\(/g) ?? []).length;
+  return (src.match(/(?<![\w$.])(it|test)(\.each\([^)]*\))?\s*\(/g) ?? []).length;
 }
 
 export function readTravas() {
