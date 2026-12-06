@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Desfaz uma rodada do loop sem perder nada: guarda as mudanças de apps/, packages/ e infra/
+// Desfaz uma rodada do loop sem perder nada: guarda as mudanças de apps/, packages/, infra/ e do pnpm-lock.yaml
 // num stash identificado. Pastas .claude/ e os rascunhos de checks ficam de fora.
 //
 // Uso: node scripts/loop/undo-round.mjs HU-15.2 3
@@ -24,8 +24,11 @@ const r = spawnSync(
     "apps",
     "packages",
     "infra",
+    // O lockfile fica na raiz e muda quando a rodada adiciona dependências.
+    "pnpm-lock.yaml",
     ":(exclude,glob)**/.claude/**",
-    ":(exclude)apps/api/test/rascunho",
+    // Os rascunhos de checks (test/rascunho/) são ignorados pelo Git e nunca entram no stash.
+    // Excluí-los por pathspec faz o "git stash push" abortar no meio.
   ],
   { cwd: ROOT, encoding: "utf8" },
 );
