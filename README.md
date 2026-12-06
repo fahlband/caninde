@@ -94,7 +94,7 @@ Rode na pasta raiz, com o `docker compose up` ligado e o `.env` copiado de `.env
 | `pnpm --filter @caninde/api db:deploy`   | Aplica as migrações pendentes (CI, staging e produção)                |
 | `pnpm --filter @caninde/api db:check`    | Falha se o `schema.prisma` mudou sem nova migração (roda no CI)       |
 | `pnpm --filter @caninde/api db:generate` | Gera o Prisma Client em `apps/api/src/generated/` (fora do git)       |
-| `pnpm --filter @caninde/api db:seed`     | Cria ou atualiza o município-piloto (São Cristóvão/SE), licenciado    |
+| `pnpm --filter @caninde/api db:seed`     | Município-piloto (São Cristóvão/SE) e 300 empresas fictícias          |
 | `pnpm --filter @caninde/api db:erd`      | Regera o diagrama `docs/modelo-dados.md` a partir do `schema.prisma`  |
 
 Rode `db:erd` sempre que mudar o `schema.prisma` e versione o `docs/modelo-dados.md` junto.
@@ -110,9 +110,21 @@ docker run --rm -v "$PWD/infra/opa:/policies:ro" --entrypoint /opa \
 
 Para parar o ambiente local: `docker compose down`. Use `docker compose down -v` para apagar também o banco.
 
+### Dados de empresas (seed fictício)
+
+A carga de empresas depende só da porta `FonteEmpresas` (ADR-0005). Em desenvolvimento, testes e staging, a fonte é o seed fictício: dados determinísticos, sem token, sem cota e sem dados pessoais reais.
+
+```bash
+pnpm --filter @caninde/api db:seed                          # piloto + 300 empresas fictícias + perfis
+pnpm --filter @caninde/api db:seed -- --quantidade 1000     # outra quantidade (máximo 5000)
+pnpm --filter @caninde/api db:seed -- --sem-empresas        # só o município-piloto
+```
+
+As empresas cobrem os 3 segmentos, CNAEs fora deles, as 5 situações cadastrais, MEI e vários bairros, todas com coordenadas. Parte das ativas dos segmentos já tem perfil com opt-in e aparece na busca. Rodar de novo atualiza as mesmas linhas e nunca sobrescreve um perfil existente. O comando se recusa a rodar quando `SENTRY_ENVIRONMENT` (ou, sem ele, `NODE_ENV`) é `production`.
+
 ### Hidratação pelo cnpj.ws
 
-Carrega as empresas de um município licenciado pela API Comercial do cnpj.ws (plano Premium). Defina `CNPJWS_TOKEN` no `.env` (nunca versione o valor) e rode o `db:seed` antes.
+Um dos adaptadores de `FonteEmpresas`, para quando o cnpj.ws for a fonte do município. Carrega as empresas de um município licenciado pela API Comercial (plano Premium). Defina `CNPJWS_TOKEN` no `.env` (nunca versione o valor) e rode o `db:seed -- --sem-empresas` antes.
 
 ```bash
 pnpm --filter @caninde/api hidratar -- --municipio 2806701              # só lista e estima as consultas
