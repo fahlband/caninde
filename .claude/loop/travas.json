@@ -11,8 +11,8 @@
   },
   "hu-03": {
     "hu": "HU-03",
-    "aprovadoEm": "2026-12-05T22:10:45.437Z",
-    "total": 23,
+    "aprovadoEm": "2026-12-06T01:22:59.973Z",
+    "total": 21,
     "arquivos": {
       "apps/api/test/aceite/hu-03/deploy.spec.ts": "4a48f152c31eb989b668cd7eb740ece9d219ecc5662fa494b7ca6ab76742f2fc",
       "apps/api/test/aceite/hu-03/logs.spec.ts": "46db578b996fac583781bab8a23c2c7d7cd12459745b8e15e49be322cd6971c4",
