@@ -104,6 +104,8 @@ model Sincronizacao {
   id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   municipalityId String    @map("municipality_id") @db.Uuid
   tipo           String    @db.VarChar(20)
+  // Adaptador de FonteEmpresas que gerou a execução (ADR-0005): seed, cnpjws, ...
+  fonte          String    @db.VarChar(30)
   status         String    @default("EM_ANDAMENTO") @db.VarChar(20)
   totalCnpjs     Int       @default(0) @map("total_cnpjs")
   gravados       Int       @default(0)

@@ -1,55 +1,15 @@
-// Converte a resposta do cnpj.ws nas linhas de `companies` e `company_cnaes` (HU-02.2).
+// Converte a resposta do cnpj.ws no formato canônico EmpresaImportada (ADR-0005).
 // Regras: string vazia vira null, datas no formato YYYY-MM-DD, timestamps ISO 8601.
 // O `municipality_id` é resolvido depois, pelo `codigoIbge`, em `municipalities`.
-import type { Prisma } from "../../../generated/prisma/client.js";
+import {
+  type EmpresaImportada,
+  SITUACOES_CADASTRAIS,
+  TIPOS_ESTABELECIMENTO,
+  type CompanyCnaeData,
+} from "../fonte/empresa-importada.js";
 import type { CnpjWsAtividade, CnpjWsResponse } from "./cnpjws.types.js";
 
-export const SITUACOES_CADASTRAIS = ["ATIVA", "SUSPENSA", "INAPTA", "BAIXADA", "NULA"] as const;
-export type SituacaoCadastral = (typeof SITUACOES_CADASTRAIS)[number];
-
-export const TIPOS_ESTABELECIMENTO = ["MATRIZ", "FILIAL"] as const;
-export type TipoEstabelecimento = (typeof TIPOS_ESTABELECIMENTO)[number];
-
-export interface CompanyCnaeData {
-  codigo: string;
-  descricao: string | null;
-  principal: boolean;
-}
-
-export interface CompanyData {
-  cnpj: string;
-  razaoSocial: string | null;
-  nomeFantasia: string | null;
-  tipo: TipoEstabelecimento | null;
-  situacaoCadastral: SituacaoCadastral | null;
-  dataSituacaoCadastral: Date | null;
-  ativa: boolean;
-  meiOptante: boolean;
-  tipoLogradouro: string | null;
-  logradouro: string | null;
-  numero: string | null;
-  complemento: string | null;
-  bairro: string | null;
-  cep: string | null;
-  cidadeNome: string | null;
-  estadoSigla: string | null;
-  telefone1: string | null;
-  telefone2: string | null;
-  email: string | null;
-  responsavelQualificacao: string | null;
-  atualizadoEmFonte: Date | null;
-  // Resposta completa, gravada como jsonb.
-  dadosApi: Prisma.InputJsonObject;
-}
-
-export interface MappedCompany {
-  company: CompanyData;
-  cnaes: CompanyCnaeData[];
-  // Código IBGE do município do estabelecimento, para buscar em `municipalities`.
-  codigoIbge: string | null;
-}
-
-export function mapCnpjWsResponse(response: CnpjWsResponse): MappedCompany {
+export function mapCnpjWsResponse(response: CnpjWsResponse): EmpresaImportada {
   const e = response.estabelecimento;
   const situacaoCadastral = toEnum(
     e.situacao_cadastral,
@@ -80,7 +40,7 @@ export function mapCnpjWsResponse(response: CnpjWsResponse): MappedCompany {
       email: text(e.email),
       responsavelQualificacao: text(response.qualificacao_do_responsavel?.descricao),
       atualizadoEmFonte: timestamp(response.atualizado_em),
-      dadosApi: response as unknown as Prisma.InputJsonObject,
+      dadosApi: response as unknown as EmpresaImportada["company"]["dadosApi"],
     },
     cnaes: cnaes(e.atividade_principal, e.atividades_secundarias),
     codigoIbge: e.cidade?.ibge_id == null ? null : String(e.cidade.ibge_id),

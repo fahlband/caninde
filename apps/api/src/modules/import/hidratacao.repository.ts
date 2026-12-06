@@ -1,8 +1,9 @@
-// Acesso ao banco da hidratação: municípios, empresas, CNAEs e sincronizações.
+// Acesso ao banco da carga de empresas (qualquer fonte, ADR-0005): municípios, empresas,
+// CNAEs e sincronizações.
 import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../../common/prisma.service.js";
 import type { PrismaClient } from "../../generated/prisma/client.js";
-import type { MappedCompany } from "./cnpjws/cnpjws.mapper.js";
+import type { EmpresaImportada } from "./fonte/empresa-importada.js";
 
 export const TIPO_SINCRONIZACAO = {
   CARGA_INICIAL: "CARGA_INICIAL",
@@ -49,7 +50,7 @@ export class HidratacaoRepository {
   }
 
   // A primeira carga concluída do município é a CARGA_INICIAL; as seguintes, SEMANAL.
-  async createSincronizacao(municipalityId: string): Promise<string> {
+  async createSincronizacao(municipalityId: string, fonte: string): Promise<string> {
     const anterior = await this.prisma.sincronizacao.findFirst({
       where: { municipalityId, status: STATUS_SINCRONIZACAO.CONCLUIDA },
       select: { id: true },
@@ -59,7 +60,7 @@ export class HidratacaoRepository {
       : TIPO_SINCRONIZACAO.CARGA_INICIAL;
 
     const sincronizacao = await this.prisma.sincronizacao.create({
-      data: { municipalityId, tipo, status: STATUS_SINCRONIZACAO.EM_ANDAMENTO },
+      data: { municipalityId, tipo, fonte, status: STATUS_SINCRONIZACAO.EM_ANDAMENTO },
       select: { id: true },
     });
     return sincronizacao.id;
@@ -78,12 +79,14 @@ export class HidratacaoRepository {
 
   // Uma transação por empresa: upsert por cnpj e troca dos CNAEs pelos da resposta.
   // Não toca em company_profiles, que guarda o que a própria empresa editou.
+  // A localização só é gravada quando a fonte a traz; sem ela, a atual é mantida.
   async upsertCompany(
-    mapped: MappedCompany,
+    mapped: EmpresaImportada,
     municipalityId: string | null,
     sincronizadoEm: Date,
   ): Promise<void> {
     const dados = { ...mapped.company, municipalityId, sincronizadoEm };
+    const { localizacao } = mapped;
 
     await this.prisma.$transaction(async (tx) => {
       const company = await tx.company.upsert({
@@ -97,6 +100,14 @@ export class HidratacaoRepository {
         await tx.companyCnae.createMany({
           data: mapped.cnaes.map((cnae) => ({ ...cnae, companyId: company.id })),
         });
+      }
+      if (localizacao) {
+        await tx.$executeRaw`
+          UPDATE companies
+             SET localizacao = ST_SetSRID(
+                   ST_MakePoint(${localizacao.longitude}, ${localizacao.latitude}), 4326
+                 )::geography
+           WHERE id = ${company.id}::uuid`;
       }
     });
   }

@@ -55,6 +55,7 @@ erDiagram
         uuid id PK
         uuid municipality_id FK
         varchar tipo
+        varchar fonte
         varchar status
         integer total_cnpjs
         integer gravados
