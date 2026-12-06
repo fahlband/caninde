@@ -1,8 +1,8 @@
-# Stack de staging (HU-03), recriada pelo workflow deploy-staging.yml no runner da máquina de
-# staging. Banco e Auth ficam no Supabase (ADR-0002), por isso não há postgres, keycloak nem
-# mailpit. O Cloudflare Tunnel publica o Envoy; nenhuma porta fica aberta na máquina.
-# Todas as variáveis vêm do ambiente do workflow (secrets do environment staging).
+# Stack de staging (HU-03): API, Envoy e OPA locais contra o Supabase (ADR-0002), por isso não
+# há postgres, keycloak nem mailpit. Serve para conferir banco, authn e authz com o Supabase.
+# Uso manual (veja docs/deploy-staging.md):
 #   docker compose -f docker-compose.staging.yml up -d --build --remove-orphans
+# O túnel é opcional (profile "tunnel"); o workflow deploy-staging.yml o liga.
 name: caninde-staging
 
 services:
@@ -21,7 +21,7 @@ services:
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_ENVIRONMENT: staging
       # O sha do commit em deploy liga cada erro ao deploy que o causou.
-      SENTRY_RELEASE: ${SENTRY_RELEASE:?defina SENTRY_RELEASE}
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-local}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     expose:
       - "3001"
@@ -55,10 +55,12 @@ services:
 
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0
+    # Só sobe com --profile tunnel.
+    profiles: [tunnel]
     restart: unless-stopped
     # O hostname público e o destino (http://envoy:8000) ficam configurados no túnel.
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?defina CLOUDFLARE_TUNNEL_TOKEN}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
       - envoy

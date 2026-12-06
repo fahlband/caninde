@@ -20,9 +20,11 @@ permissions:
 jobs:
   deploy:
     name: Deploy da API em staging
+    # Desligado até existir um runner: ative com a variável STAGING_DEPLOY_ENABLED=true.
     # Só o CI verde de um push na main deste repositório. Um PR de fork com branch "main"
     # também dispara workflow_run, por isso o evento e o repositório são conferidos.
     if: >-
+      vars.STAGING_DEPLOY_ENABLED == 'true' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
@@ -60,7 +62,7 @@ jobs:
           SUPABASE_URL: ${{ vars.STAGING_SUPABASE_URL }}
 
       - name: Recria a stack de staging
-        run: docker compose -f docker-compose.staging.yml up -d --build --remove-orphans --wait --wait-timeout 180
+        run: docker compose -f docker-compose.staging.yml --profile tunnel up -d --build --remove-orphans --wait --wait-timeout 180
         env:
           DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
           SUPABASE_URL: ${{ vars.STAGING_SUPABASE_URL }}

@@ -2,6 +2,23 @@
 
 Como o ambiente de staging é publicado (HU-03) e como voltar atrás.
 
+Por enquanto, staging serve só para conferir a conexão com o banco do Supabase e o authn/authz com tokens do Supabase. Ele roda sob demanda, na máquina de quem desenvolve. O deploy automático, o túnel e a Vercel ficam desligados até serem necessários.
+
+## Rodar manualmente
+
+Com `DATABASE_URL` (session pooler do Supabase) e `SUPABASE_URL` no ambiente:
+
+```bash
+pnpm --filter @caninde/api db:deploy
+export SUPABASE_HOST="${SUPABASE_URL#https://}"
+envsubst '${SUPABASE_URL} ${SUPABASE_HOST}' \
+  < infra/envoy/envoy.staging.yaml.tmpl > infra/envoy/envoy.staging.yaml
+docker compose -f docker-compose.staging.yml up -d --build --remove-orphans --wait
+curl --fail http://127.0.0.1:8000/api/v1/health
+```
+
+Para ligar o deploy automático: registre o runner (veja abaixo) e crie a variável de repositório `STAGING_DEPLOY_ENABLED=true`. Sem ela, o workflow é pulado.
+
 ## Visão geral
 
 - **Banco e Auth**: Supabase, região São Paulo (ADR-0002).
@@ -61,7 +78,7 @@ O repositório é público. Um runner self-hosted executa código de quem conseg
 
 1. Crie um túnel no painel Zero Trust e copie o token para o secret `CLOUDFLARE_TUNNEL_TOKEN`.
 2. Configure o hostname público (ex.: `api-staging.<domínio>`) apontando para `http://envoy:8000`.
-3. O serviço `cloudflared` do Compose sobe junto com a stack. O Envoy escuta só em `127.0.0.1:8000`.
+3. O serviço `cloudflared` só sobe com `--profile tunnel`, que o workflow usa. O Envoy escuta só em `127.0.0.1:8000`.
 
 ## Logs
 
@@ -88,4 +105,4 @@ No painel da Vercel, em Deployments, escolha o deploy anterior e use **Promote t
 
 ## Pendências conhecidas
 
-- A política do OPA lê papéis de `realm_access.roles` (Keycloak). Com o Supabase, os papéis vêm da tabela `profiles` (ADR-0002); ajustar antes de expor rotas com papel em staging.
+- A política do OPA lê papéis de `realm_access.roles` (Keycloak). Os tokens do Supabase não têm esse claim, porque os papéis ficam na tabela `profiles` (ADR-0002). Até isso ser resolvido, toda rota com papel responde 403 em staging.
