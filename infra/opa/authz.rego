@@ -29,6 +29,15 @@ allow if {
 	segments == ["api", "v1", "search"]
 }
 
+# Identidade do usuário (HU-08.2): basta um token válido, mesmo sem papel. Os papéis vêm do
+# módulo profiles depois do primeiro acesso.
+allow if {
+	method == "GET"
+	segments == ["api", "v1", "auth", "me"]
+	is_string(claims.sub)
+	claims.sub != ""
+}
+
 # Administração da plataforma exige o papel platform_admin.
 allow if {
 	array.slice(segments, 0, 2) == ["api", "v1"]
