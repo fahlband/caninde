@@ -10,6 +10,7 @@ import { AuthModule } from "./modules/auth/auth.module.js";
 import { ImportModule } from "./modules/import/import.module.js";
 import { MunicipalityModule } from "./modules/municipality/municipality.module.js";
 import { ProfilesModule } from "./modules/profiles/profiles.module.js";
+import { SegmentsModule } from "./modules/segments/segments.module.js";
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { ProfilesModule } from "./modules/profiles/profiles.module.js";
     ProfilesModule,
     MunicipalityModule,
     ImportModule,
+    SegmentsModule,
   ],
   controllers: [AppController],
   providers: [

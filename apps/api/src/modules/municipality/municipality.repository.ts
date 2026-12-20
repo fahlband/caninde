@@ -37,4 +37,11 @@ export class MunicipalityRepository {
       select: { id: true, codigoIbge: true, nome: true, uf: true },
     });
   }
+
+  async findByCodigoIbge(codigoIbge: string): Promise<MunicipalityData | null> {
+    return this.prisma.municipality.findUnique({
+      where: { codigoIbge },
+      select: { id: true, codigoIbge: true, nome: true, uf: true },
+    });
+  }
 }

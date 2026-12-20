@@ -4,6 +4,7 @@
 // para quem chama o service diretamente.
 import { Inject, Injectable } from "@nestjs/common";
 import {
+  codigoIbgeSchema,
   municipalityIdSchema,
   type AuthenticatedUser,
   type MunicipalityResponse,
@@ -43,5 +44,15 @@ export class MunicipalityService {
     // município do perfil tiver sumido, e aí a resposta continua sendo 403.
     if (isAdmin) throw new NotFoundError("Município não encontrado.");
     throw new ForbiddenError(FORBIDDEN_MESSAGE);
+  }
+
+  // Para comandos de linha (sem usuário): acha o município pelo código IBGE.
+  async findByCodigoIbge(codigoIbge: string): Promise<MunicipalityResponse> {
+    const parsed = codigoIbgeSchema.safeParse(codigoIbge);
+    if (!parsed.success)
+      throw new ValidationError(parsed.error.issues[0]?.message ?? "Código IBGE inválido.");
+    const municipality = await this.repository.findByCodigoIbge(parsed.data);
+    if (!municipality) throw new NotFoundError(`Município ${parsed.data} não cadastrado.`);
+    return municipality;
   }
 }

@@ -59,5 +59,13 @@
       "apps/api/test/aceite/hu-08-4/municipio-no-gateway.int-spec.ts": "4c3d2778cdf275e568e5e84824e2c532db93f36d4c4c9a8923bf5f32a25aee5d",
       "apps/api/test/aceite/hu-08-4/opa.ts": "738eef8f7829a826f412aad40808d3ac8fc8f91d21565233a49af80c7de404a3"
     }
+  },
+  "hu-06": {
+    "hu": "HU-06",
+    "aprovadoEm": "2026-12-20T20:05:47.020Z",
+    "total": 13,
+    "arquivos": {
+      "apps/api/test/aceite/hu-06/classificacao.int-spec.ts": "6368682d9c885afc09f325f48bdb5cb3ce0d5f2d660e5b947873eb4c5e212edd"
+    }
   }
 }
