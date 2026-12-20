@@ -49,5 +49,15 @@
       "apps/api/test/aceite/hu-08-3/opa.ts": "054860d6d8066b30929106f3a80ac9f4aadf20c652f42cf733e2ba0602451d0f",
       "apps/api/test/aceite/hu-08-3/papeis-no-gateway.int-spec.ts": "37e684fd04947bd72b20e7b38033b8e2555b4228a68cc2668592e43acea3d909"
     }
+  },
+  "hu-08-4": {
+    "hu": "HU-08.4",
+    "aprovadoEm": "2026-12-20T20:00:21.607Z",
+    "total": 10,
+    "arquivos": {
+      "apps/api/test/aceite/hu-08-4/acesso-entre-municipios.int-spec.ts": "faa23f3d46f5a3c6ba4b73307337aea6746b5453d8bf2042ffbff9021587b26e",
+      "apps/api/test/aceite/hu-08-4/municipio-no-gateway.int-spec.ts": "4c3d2778cdf275e568e5e84824e2c532db93f36d4c4c9a8923bf5f32a25aee5d",
+      "apps/api/test/aceite/hu-08-4/opa.ts": "738eef8f7829a826f412aad40808d3ac8fc8f91d21565233a49af80c7de404a3"
+    }
   }
 }
