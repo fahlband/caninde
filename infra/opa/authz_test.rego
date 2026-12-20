@@ -138,3 +138,53 @@ test_busca_so_leitura if {
 test_busca_com_percent_encoding_na_query if {
 	authz.allow with input as request_sem_token("GET", "/api/v1/search?q=s%C3%A3o")
 }
+
+# Município (HU-08.4): leitura só para gestor e admin da plataforma, sem herança entre papéis.
+municipio := "/api/v1/municipalities/4f1c2b9e-0000-4000-8000-000000000009"
+
+test_municipio_para_gestor if {
+	authz.allow with input as request("GET", municipio, ["gestor_prefeitura"])
+}
+
+test_municipio_para_admin if {
+	authz.allow with input as request("GET", municipio, ["platform_admin"])
+}
+
+test_municipio_negado_para_empresa_e_consumidor if {
+	every role in ["empresa", "consumidor"] {
+		not authz.allow with input as request("GET", municipio, [role])
+	}
+}
+
+test_municipio_negado_sem_token if {
+	not authz.allow with input as request_sem_token("GET", municipio)
+}
+
+test_municipio_so_leitura if {
+	every method in ["POST", "PUT", "PATCH", "DELETE"] {
+		every role in ["platform_admin", "gestor_prefeitura"] {
+			not authz.allow with input as request(method, municipio, [role])
+		}
+	}
+}
+
+test_municipio_id_em_maiusculas_negado if {
+	not authz.allow with input as request(
+		"GET",
+		"/api/v1/municipalities/4F1C2B9E-0000-4000-8000-000000000009",
+		["gestor_prefeitura"],
+	)
+}
+
+test_municipio_id_que_nao_e_uuid_negado if {
+	not authz.allow with input as request("GET", "/api/v1/municipalities/nao-e-uuid", ["platform_admin"])
+}
+
+test_municipio_sem_id_e_com_subcaminho_negados if {
+	not authz.allow with input as request("GET", "/api/v1/municipalities", ["platform_admin"])
+	not authz.allow with input as request("GET", concat("", [municipio, "/companies"]), ["platform_admin"])
+}
+
+test_municipio_com_query_string if {
+	authz.allow with input as request("GET", concat("", [municipio, "?municipality_id=x"]), ["gestor_prefeitura"])
+}
