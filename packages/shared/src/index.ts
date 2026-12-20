@@ -12,3 +12,4 @@ export * from "./municipio.js";
 export * from "./auth.js";
 export * from "./perfil.js";
 export * from "./seed.js";
+export * from "./segmento.js";
