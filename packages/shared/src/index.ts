@@ -10,4 +10,5 @@ export type HealthResponse = z.infer<typeof healthResponseSchema>;
 
 export * from "./municipio.js";
 export * from "./auth.js";
+export * from "./perfil.js";
 export * from "./seed.js";

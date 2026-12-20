@@ -29,5 +29,15 @@
       "apps/api/test/aceite/hu-08-2/rota-autenticada.spec.ts": "e89a9ee39268ca1bf8e5e31ec8b87cc005181749e0367752ac1917be7a0a7336",
       "apps/api/test/aceite/hu-08-2/validacao-token.spec.ts": "0d4a154dc1754ce138633d67f73618fae07dd3160c5dfc5be255d6cfc240602e"
     }
+  },
+  "hu-08-1": {
+    "hu": "HU-08.1",
+    "aprovadoEm": "2026-12-20T16:37:34.410Z",
+    "total": 18,
+    "arquivos": {
+      "apps/api/test/aceite/hu-08-1/contrato-auth-provider.spec.ts": "88f3670c2e4841ef8709770509e3312804af16a59b2f6c15db62756a7638bc37",
+      "apps/api/test/aceite/hu-08-1/perfil-do-usuario.int-spec.ts": "738a5787d7b0327bab428104c2e736e64547cb9fc36daccee375c3bd7d703c86",
+      "apps/api/test/aceite/hu-08-1/provedores-fake.ts": "2350fe6bf95ef348c827ff4d1fab20ed81cf031f36da8e97b65f0c26af0bb912"
+    }
   }
 }

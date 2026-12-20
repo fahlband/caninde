@@ -15,6 +15,7 @@ services:
       NODE_ENV: production
       API_PORT: 3001
       DATABASE_URL: ${DATABASE_URL:?defina DATABASE_URL}
+      AUTH_PROVIDER: supabase
       AUTH_ISSUER_URL: ${SUPABASE_URL:?defina SUPABASE_URL}/auth/v1
       AUTH_JWKS_URL: ${SUPABASE_URL}/auth/v1/.well-known/jwks.json
       AUTH_AUDIENCE: authenticated
