@@ -61,14 +61,31 @@ allow if {
 	has_sub
 }
 
-# Rotas com papel: método, caminho exato e papéis aceitos.
+# Rotas com papel: método, caminho e papéis aceitos. O segmento "{uuid}" casa com um UUID em
+# minúsculas (o caminho canônico já exige minúsculas); os demais segmentos são exatos.
 role_routes := {
+	"GET": {["api", "v1", "municipalities", "{uuid}"]: {"gestor_prefeitura", "platform_admin"}},
 	"POST": {["api", "v1", "companies", "claim"]: {"empresa", "consumidor"}},
+}
+
+uuid_pattern := `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`
+
+segment_matches(pattern, segment) if pattern == segment
+
+segment_matches("{uuid}", segment) if regex.match(uuid_pattern, segment)
+
+route_matches(pattern, segs) if {
+	count(pattern) == count(segs)
+	every i, expected in pattern {
+		segment_matches(expected, segs[i])
+	}
 }
 
 allow if {
 	canonical_path
-	some role in role_routes[method][segments]
+	some pattern, accepted in role_routes[method]
+	route_matches(pattern, segments)
+	some role in accepted
 	role in roles
 }
 

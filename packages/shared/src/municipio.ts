@@ -28,3 +28,21 @@ export const hidratarArgsSchema = z
   .strict();
 
 export type HidratarArgs = z.infer<typeof hidratarArgsSchema>;
+
+// Parâmetro `:id` das rotas de município (HU-08.4). Em minúsculas, para comparar com o
+// `municipality_id` do perfil, que o PostgreSQL devolve assim.
+export const municipalityIdSchema = z.guid().transform((id) => id.toLowerCase());
+
+export type MunicipalityId = z.infer<typeof municipalityIdSchema>;
+
+// Resposta de GET /api/v1/municipalities/:id. Só os campos públicos do município.
+export const municipalityResponseSchema = z
+  .object({
+    id: z.guid(),
+    codigoIbge: codigoIbgeSchema,
+    nome: z.string(),
+    uf: ufSchema,
+  })
+  .strict();
+
+export type MunicipalityResponse = z.infer<typeof municipalityResponseSchema>;

@@ -3,6 +3,13 @@ import { Inject, Injectable } from "@nestjs/common";
 import { PrismaService } from "../../common/prisma.service.js";
 import type { Municipality, PrismaClient } from "../../generated/prisma/client.js";
 
+export interface MunicipalityData {
+  id: string;
+  codigoIbge: string;
+  nome: string;
+  uf: string;
+}
+
 export interface MunicipioLicenciadoData {
   codigoIbge: string;
   nome: string;
@@ -21,6 +28,13 @@ export class MunicipalityRepository {
       where: { codigoIbge: dados.codigoIbge },
       create: data,
       update: data,
+    });
+  }
+
+  async findById(id: string): Promise<MunicipalityData | null> {
+    return this.prisma.municipality.findUnique({
+      where: { id },
+      select: { id: true, codigoIbge: true, nome: true, uf: true },
     });
   }
 }
