@@ -39,5 +39,15 @@
       "apps/api/test/aceite/hu-08-1/perfil-do-usuario.int-spec.ts": "738a5787d7b0327bab428104c2e736e64547cb9fc36daccee375c3bd7d703c86",
       "apps/api/test/aceite/hu-08-1/provedores-fake.ts": "2350fe6bf95ef348c827ff4d1fab20ed81cf031f36da8e97b65f0c26af0bb912"
     }
+  },
+  "hu-08-3": {
+    "hu": "HU-08.3",
+    "aprovadoEm": "2026-12-20T19:55:14.363Z",
+    "total": 14,
+    "arquivos": {
+      "apps/api/test/aceite/hu-08-3/guarda-de-papeis.int-spec.ts": "878968887b9a9a51c94205e36bb79e46aa5d50e86bfd18f7c24e25b4eb54237b",
+      "apps/api/test/aceite/hu-08-3/opa.ts": "054860d6d8066b30929106f3a80ac9f4aadf20c652f42cf733e2ba0602451d0f",
+      "apps/api/test/aceite/hu-08-3/papeis-no-gateway.int-spec.ts": "37e684fd04947bd72b20e7b38033b8e2555b4228a68cc2668592e43acea3d909"
+    }
   }
 }
