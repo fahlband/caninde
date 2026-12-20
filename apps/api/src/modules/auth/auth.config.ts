@@ -1,5 +1,6 @@
 // Configuração da validação de tokens (HU-08.2). Os nomes das variáveis estão em .env.example.
 // A API conhece só o emissor, o JWKS e a audiência: nenhum segredo compartilhado com o provedor.
+import { PROVIDER_NAMES, type ProviderName } from "./auth-provider.js";
 
 export interface AuthConfig {
   issuer: string;
@@ -24,4 +25,17 @@ export function readAuthConfig(env: NodeJS.ProcessEnv): AuthConfig {
     jwksUrl: new URL(value("AUTH_JWKS_URL")),
     audience: value("AUTH_AUDIENCE"),
   };
+}
+
+const DEFAULT_PROVIDER: ProviderName = "keycloak";
+
+// Sem AUTH_PROVIDER, vale o Keycloak do ambiente local. Um valor desconhecido impede a inicialização.
+export function readProviderName(env: NodeJS.ProcessEnv): ProviderName {
+  const value = env.AUTH_PROVIDER?.trim();
+  if (!value) return DEFAULT_PROVIDER;
+  const name = PROVIDER_NAMES.find((candidate) => candidate === value);
+  if (!name) {
+    throw new Error(`AUTH_PROVIDER inválido: "${value}". Use ${PROVIDER_NAMES.join(" ou ")}.`);
+  }
+  return name;
 }

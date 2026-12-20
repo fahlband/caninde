@@ -29,11 +29,16 @@ allow if {
 	segments == ["api", "v1", "search"]
 }
 
-# Identidade do usuário (HU-08.2): basta um token válido, mesmo sem papel. Os papéis vêm do
-# módulo profiles depois do primeiro acesso.
+# Identidade (HU-08.2) e perfil (HU-08.1) do próprio usuário: basta um token válido, mesmo sem
+# papel. O primeiro acesso a profiles/me cria o perfil, por isso não pode exigir papel.
+own_identity_routes := {
+	["api", "v1", "auth", "me"],
+	["api", "v1", "profiles", "me"],
+}
+
 allow if {
 	method == "GET"
-	segments == ["api", "v1", "auth", "me"]
+	segments in own_identity_routes
 	is_string(claims.sub)
 	claims.sub != ""
 }

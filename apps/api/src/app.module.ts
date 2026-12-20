@@ -9,6 +9,7 @@ import { PrismaModule } from "./common/prisma.module.js";
 import { AuthModule } from "./modules/auth/auth.module.js";
 import { ImportModule } from "./modules/import/import.module.js";
 import { MunicipalityModule } from "./modules/municipality/municipality.module.js";
+import { ProfilesModule } from "./modules/profiles/profiles.module.js";
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { MunicipalityModule } from "./modules/municipality/municipality.module.j
     LoggerModule,
     PrismaModule,
     AuthModule,
+    ProfilesModule,
     MunicipalityModule,
     ImportModule,
   ],

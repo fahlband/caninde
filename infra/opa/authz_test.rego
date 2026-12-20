@@ -56,3 +56,19 @@ test_auth_me_token_sem_sub_negado if {
 test_auth_me_so_leitura if {
 	not authz.allow with input as request_com_sub("POST", "/api/v1/auth/me", "4f1c2b9e-0000-4000-8000-000000000001")
 }
+
+test_profiles_me_com_token_sem_papel if {
+	authz.allow with input as request_com_sub("GET", "/api/v1/profiles/me", "4f1c2b9e-0000-4000-8000-000000000001")
+}
+
+test_profiles_me_sem_token_negado if {
+	not authz.allow with input as request_sem_token("GET", "/api/v1/profiles/me")
+}
+
+test_profiles_me_token_sem_sub_negado if {
+	not authz.allow with input as request("GET", "/api/v1/profiles/me", [])
+}
+
+test_profiles_me_so_leitura if {
+	not authz.allow with input as request_com_sub("POST", "/api/v1/profiles/me", "4f1c2b9e-0000-4000-8000-000000000001")
+}

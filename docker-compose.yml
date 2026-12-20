@@ -26,6 +26,7 @@ services:
     environment:
       API_PORT: 3001
       DATABASE_URL: postgresql://caninde:caninde@postgres:5432/caninde
+      AUTH_PROVIDER: keycloak
       # O issuer é o que o Keycloak grava no claim iss; o JWKS é buscado pela rede do Compose.
       AUTH_ISSUER_URL: http://localhost:8080/realms/caninde
       AUTH_JWKS_URL: http://keycloak:8080/realms/caninde/protocol/openid-connect/certs
