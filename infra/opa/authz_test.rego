@@ -72,3 +72,69 @@ test_profiles_me_token_sem_sub_negado if {
 test_profiles_me_so_leitura if {
 	not authz.allow with input as request_com_sub("POST", "/api/v1/profiles/me", "4f1c2b9e-0000-4000-8000-000000000001")
 }
+
+# HU-08.3: tabela explícita de rotas, negação por padrão e caminhos disfarçados.
+
+test_admin_negado_para_gestor if {
+	not authz.allow with input as request("GET", "/api/v1/admin/companies", ["gestor_prefeitura"])
+}
+
+test_admin_negado_sem_token if {
+	not authz.allow with input as request_sem_token("GET", "/api/v1/admin/companies")
+}
+
+test_admin_raiz_negado if {
+	not authz.allow with input as request("GET", "/api/v1/admin", ["consumidor"])
+}
+
+test_admin_em_maiusculas_negado if {
+	not authz.allow with input as request("GET", "/api/v1/ADMIN/companies", ["consumidor"])
+	not authz.allow with input as request("GET", "/api/v1/Admin/companies", ["empresa"])
+}
+
+test_admin_com_percent_encoding_negado if {
+	not authz.allow with input as request("GET", "/api/v1/%61dmin/companies", ["gestor_prefeitura"])
+}
+
+test_caminho_com_ponto_ponto_negado if {
+	not authz.allow with input as request("GET", "/api/v1/search/../admin/companies", ["consumidor"])
+}
+
+test_reivindicar_para_consumidor if {
+	authz.allow with input as request("POST", "/api/v1/companies/claim", ["consumidor"])
+}
+
+test_reivindicar_negado_para_gestor if {
+	not authz.allow with input as request("POST", "/api/v1/companies/claim", ["gestor_prefeitura"])
+}
+
+test_reivindicar_negado_para_admin if {
+	not authz.allow with input as request("POST", "/api/v1/companies/claim", ["platform_admin"])
+}
+
+test_reivindicar_negado_sem_token if {
+	not authz.allow with input as request_sem_token("POST", "/api/v1/companies/claim")
+}
+
+test_reivindicar_so_post if {
+	not authz.allow with input as request("DELETE", "/api/v1/companies/claim", ["empresa"])
+}
+
+test_rota_nao_listada_negada_para_todos if {
+	not authz.allow with input as request_sem_token("GET", "/api/v1/rota-nao-listada")
+	every role in ["platform_admin", "gestor_prefeitura", "empresa", "consumidor"] {
+		not authz.allow with input as request("GET", "/api/v1/rota-nao-listada", [role])
+	}
+}
+
+test_busca_publica_com_papel if {
+	authz.allow with input as request("GET", "/api/v1/search?q=dentista", ["gestor_prefeitura"])
+}
+
+test_busca_so_leitura if {
+	not authz.allow with input as request("POST", "/api/v1/search", ["consumidor"])
+}
+
+test_busca_com_percent_encoding_na_query if {
+	authz.allow with input as request_sem_token("GET", "/api/v1/search?q=s%C3%A3o")
+}
