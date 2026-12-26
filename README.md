@@ -7,6 +7,7 @@ As empresas aparecem na busca somente depois de confirmarem o próprio perfil (o
 ## Documentação
 
 - [`CLAUDE.md`](CLAUDE.md): stack, estrutura do monorepo e convenções do projeto.
+- [`docs/escopo-mvp.md`](docs/escopo-mvp.md): escopo do MVP, itens Pós-MVP e base legal (LGPD).
 - [`docs/adr/`](docs/adr/): decisões de arquitetura aceitas. Leia antes de mudar stack, autenticação ou gateway.
 
 ## Pré-requisitos

@@ -2,7 +2,7 @@
 
 - Status: aceito
 - Data: 2026-11-14
-- Decisores: Kaike, desenvolvedor sênior (a confirmar)
+- Decisores: Kaike, Felipe Hsu (desenvolvedor sênior)
 
 ## Contexto e Declaração do Problema
 
