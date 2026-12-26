@@ -42,7 +42,13 @@ describe("mapCnpjWsResponse: empresa ativa", () => {
     expect(company.email).toBe("contato@exemplo.com.br");
     expect(company.responsavelQualificacao).toBe("Sócio-Administrador");
     expect(company.atualizadoEmFonte).toEqual(new Date("2026-11-14T03:00:00.000Z"));
-    expect(company.dadosApi).toBe(raw);
+  });
+
+  it("não leva os sócios para dadosApi e mantém o restante da resposta", () => {
+    const { socios, ...semSocios } = raw;
+    expect(socios).toHaveLength(1);
+    expect(company.dadosApi).toEqual(semSocios);
+    expect(JSON.stringify(company.dadosApi)).not.toMatch(/FULANO DE TAL|cpf/i);
   });
 
   it("gera um CNAE principal e as secundárias", () => {
