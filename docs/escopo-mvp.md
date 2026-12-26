@@ -1,6 +1,7 @@
 # Escopo do MVP e base legal (LGPD)
 
 - Status: **proposto**, aguarda aprovação do Product Owner (HU-04)
+- Product Owner: Felipe Hsu
 - Data: 2026-12-26
 - Stack e arquitetura: [ADRs 0001 a 0005](adr/)
 
@@ -71,12 +72,12 @@ Estimativa por carga: para N empresas, cerca de N consultas mais N ÷ 100 págin
 
 ## Pendências
 
-| Pendência                                                                                                                                                       | Responsável          | Bloqueia                 |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------ |
-| Aprovar este escopo                                                                                                                                             | Product Owner        | Fechamento da HU-04      |
-| Confirmar os decisores dos ADRs 0001 a 0004 (Kaike e Felipe Hsu), pela aprovação do PR deste documento                                                          | Felipe Hsu           | Fechamento da HU-04      |
-| Obter do cnpj.ws cota, preço e autorização de uso por escrito                                                                                                   | A definir            | Uso do cnpj.ws (HU-05.1) |
-| Validar as bases legais, os prazos de retenção e os papéis de controlador e operador entre plataforma e prefeitura                                              | Responsável jurídico | Carga de dados reais     |
-| Remover os sócios de `dados_api`: o adaptador do cnpj.ws guarda a resposta completa, que inclui `socios`, contra a decisão acima. O seed fictício não é afetado | Desenvolvimento      | Carga real pelo cnpj.ws  |
-| Registrar quem aceitou e a versão dos termos: hoje o banco guarda só `opt_in_publico` e `opt_in_em`                                                             | Desenvolvimento      | HU-10.4                  |
-| Tratar dado pessoal digitado ou falado na busca, inclusive no envio a provedores de IA e de voz                                                                 | Desenvolvimento      | HU-17, HU-18 e HU-20     |
+| Pendência                                                                                                                                                       | Responsável                | Bloqueia                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------ |
+| Aprovar este escopo, pela aprovação do PR deste documento                                                                                                       | Felipe Hsu (Product Owner) | Fechamento da HU-04      |
+| Confirmar os decisores dos ADRs 0001 a 0004 (Kaike e Felipe Hsu), pela aprovação do PR deste documento                                                          | Felipe Hsu                 | Fechamento da HU-04      |
+| Obter do cnpj.ws cota, preço e autorização de uso por escrito                                                                                                   | A definir                  | Uso do cnpj.ws (HU-05.1) |
+| Validar as bases legais, os prazos de retenção e os papéis de controlador e operador entre plataforma e prefeitura                                              | Responsável jurídico       | Carga de dados reais     |
+| Remover os sócios de `dados_api`: o adaptador do cnpj.ws guarda a resposta completa, que inclui `socios`, contra a decisão acima. O seed fictício não é afetado | Desenvolvimento            | Carga real pelo cnpj.ws  |
+| Registrar quem aceitou e a versão dos termos: hoje o banco guarda só `opt_in_publico` e `opt_in_em`                                                             | Desenvolvimento            | HU-10.4                  |
+| Tratar dado pessoal digitado ou falado na busca, inclusive no envio a provedores de IA e de voz                                                                 | Desenvolvimento            | HU-17, HU-18 e HU-20     |
