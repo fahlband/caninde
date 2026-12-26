@@ -63,7 +63,7 @@ model Company {
   responsavelQualificacao String?                                @map("responsavel_qualificacao")
   // Preenchida pela geocodificação (HU-14).
   localizacao             Unsupported("geography(Point, 4326)")?
-  // Resposta completa da API, para reprocessar sem nova consulta.
+  // Resposta da API sem os sócios (HU-04, LGPD), para reprocessar sem nova consulta.
   dadosApi                Json                                   @map("dados_api")
   atualizadoEmFonte       DateTime?                              @map("atualizado_em_fonte") @db.Timestamptz(6)
   sincronizadoEm          DateTime?                              @map("sincronizado_em") @db.Timestamptz(6)

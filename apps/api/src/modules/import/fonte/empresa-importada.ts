@@ -38,7 +38,7 @@ export interface CompanyData {
   responsavelQualificacao: string | null;
   atualizadoEmFonte: Date | null;
   // Registro bruto da fonte, gravado como jsonb em `dados_api` para reprocessar sem
-  // nova leitura.
+  // nova leitura. O adaptador remove antes os dados de sócios (HU-04, LGPD).
   dadosApi: Prisma.InputJsonObject;
 }
 

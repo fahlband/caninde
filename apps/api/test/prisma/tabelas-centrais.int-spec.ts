@@ -53,6 +53,7 @@ describe("tabelas centrais", () => {
     expect(stored.municipalityId).toBe(municipality.id);
     expect(stored.cnaes.filter((c) => c.principal)).toHaveLength(1);
     expect(stored.dadosApi).toMatchObject({ razao_social: "EMPRESA ATIVA EXEMPLO LTDA" });
+    expect(stored.dadosApi).not.toHaveProperty("socios");
   });
 
   it("aceita empresa sem município cadastrado", async () => {

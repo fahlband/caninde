@@ -1,5 +1,5 @@
 // Formato da consulta por CNPJ da API do cnpj.ws, restrito aos campos que o app usa.
-// O restante da resposta fica só em `companies.dados_api`. Tipos confirmados pelas
+// O restante da resposta, menos `socios`, fica só em `companies.dados_api`. Tipos confirmados pelas
 // fixtures em test/fixtures/cnpjws/: `simples.mei` é "Sim" ou "Não" e os ids de CNAE
 // são strings de 7 dígitos.
 
@@ -37,4 +37,6 @@ export interface CnpjWsResponse {
   qualificacao_do_responsavel: { descricao: string | null } | null;
   simples: { mei: string | null } | null;
   estabelecimento: CnpjWsEstabelecimento;
+  // Declarado só para ser descartado pelo mapeador: dados de sócios não são gravados.
+  socios?: unknown[];
 }

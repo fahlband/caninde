@@ -40,11 +40,18 @@ export function mapCnpjWsResponse(response: CnpjWsResponse): EmpresaImportada {
       email: text(e.email),
       responsavelQualificacao: text(response.qualificacao_do_responsavel?.descricao),
       atualizadoEmFonte: timestamp(response.atualizado_em),
-      dadosApi: response as unknown as EmpresaImportada["company"]["dadosApi"],
+      dadosApi: omitSocios(response),
     },
     cnaes: cnaes(e.atividade_principal, e.atividades_secundarias),
     codigoIbge: e.cidade?.ibge_id == null ? null : String(e.cidade.ibge_id),
   };
+}
+
+// Dados de sócios (nome, CPF mascarado, faixa etária) nunca são gravados (HU-04, LGPD).
+function omitSocios(response: CnpjWsResponse): EmpresaImportada["company"]["dadosApi"] {
+  const dados = { ...response };
+  delete dados.socios;
+  return dados as unknown as EmpresaImportada["company"]["dadosApi"];
 }
 
 // Remove espaços nas pontas (a API devolve, por exemplo, "Diretor ") e troca vazio por null.
